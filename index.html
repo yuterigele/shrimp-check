@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="ShrimpCheck: 100% browser-local posture checker. Your photo never leaves your device." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ShrimpCheck — 3D Privacy-First Posture Detector</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-2: #1a2338;
+      --border: #26324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff6b35;
+      --accent-soft: rgba(255, 107, 53, 0.16);
+      --green: #10b981;
+      --cyan: #38bdf8;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.45;
+    }
+    body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ff6b35, #f43f5e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    /* GitHub star CTA */
+    .star-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(255, 107, 53, 0.26));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 4px 14px rgba(251, 146, 60, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .star-btn:hover, .star-btn:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(253, 224, 71, 0.9);
+      box-shadow: 0 6px 20px rgba(251, 146, 60, 0.42);
+      outline: none;
+    }
+    .star-btn:active { transform: scale(0.97); }
+    .star-btn .gh-ic { width: 14px; height: 14px; flex-shrink: 0; fill: currentColor; }
+    .star-btn .star-ic { display: inline-block; animation: starTwinkle 2.6s ease-in-out infinite; }
+    .star-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-20deg);
+      animation: starShine 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.22) rotate(14deg); }
+    }
+    @keyframes starShine {
+      0%, 55% { left: -60%; }
+      100% { left: 130%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .star-btn .star-ic, .star-btn::after { animation: none; }
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      flex: 1 1 auto;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b35, #f97316);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.28);
+    }
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .preset-title {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .preset-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .mask-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .mask-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--panel-2);
+      color: #fff;
+      border-color: var(--border);
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #070b14;
+      border: 1px solid var(--border);
+    }
+    #poseCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    #poseCanvas:active {
+      cursor: grabbing;
+    }
+    .angle-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .pill-tag {
+      background: rgba(11, 15, 25, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .pill-tag.warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .calib-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .calib-tip {
+      width: 100%;
+      font-size: 11.5px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-top: 6px;
+      display: none;
+    }
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .mascot-canvas {
+      display: block;
+      flex: 0 0 auto;
+      width: 104px;
+      height: auto;
+      aspect-ratio: 260 / 300;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 78%, rgba(255, 107, 53, 0.22), rgba(56, 189, 248, 0.05) 70%);
+      border: 1px solid var(--border);
+    }
+    .score-side {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .score-num-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .score-num {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+    .score-max {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tier-badge {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: #fdba74;
+      border: 1px solid rgba(255, 107, 53, 0.35);
+      text-align: left;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      transition: width 0.15s ease;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .metric-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .metric-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .roast-box {
+      background: linear-gradient(135deg, rgba(255, 107, 53, 0.12), rgba(244, 63, 94, 0.08));
+      border: 1px solid rgba(255, 107, 53, 0.3);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .roast-quote {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffedd5;
+      margin-bottom: 5px;
+    }
+    .roast-fix {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .roast-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 9px;
+    }
+    .btn-dice {
+      flex: 0 1 auto;
+      background: rgba(255, 107, 53, 0.16);
+      border-color: rgba(255, 107, 53, 0.45);
+      color: #fed7aa;
+    }
+    .btn-dice .dice-ic { display: inline-block; }
+    .btn-dice.rolling .dice-ic { animation: diceRoll 0.45s ease; }
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(200deg) scale(1.35); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .roast-quote.swap { animation: quoteSwap 0.3s ease; }
+    @keyframes quoteSwap {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #hintCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .drag-hint {
+      font-size: 11.5px;
+      color: #7dd3fc;
+      margin-top: 8px;
+      display: none;
+    }
+    .upper-tip {
+      width: 100%;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-top: 6px;
+      display: none;
+    }
+    .btn.toggle-on {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+    @media (max-width: 400px) {
+      .status-pill { white-space: normal; }
+      .mascot-canvas { width: 92px; }
+      .score-num { font-size: 40px; }
+    }
+    .pk-banner {
+      display: none;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+    .card-preview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-img-wrap {
+      width: 100%;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #shareImg {
+      display: block;
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      border-radius: 10px;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      transition: transform 0.22s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Clean Screenshot Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 10000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-img {
+      max-width: 92vw;
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      -webkit-touch-callout: default;
+    }
+    .modal-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal-hint {
+      color: #94a3b8;
+      font-size: 12px;
+      text-align: center;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+    .modal-backdrop.clean-mode .modal-controls {
+      display: none;
+    }
+    .modal-backdrop.clean-mode .modal-img {
+      max-height: 92vh;
+    }
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      font-weight: 900;
+      color: #ff6b35;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">🦐</div>
+        <div>
+          <div class="brand-title">ShrimpCheck</div>
+          <div class="brand-sub" data-i18n="subtitle">100% 本地隐私 · 职场虾米坐姿检测</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="engineStatus">
+          <span class="status-dot"></span>
+          <span id="engineText" data-i18n="engineReady">本地引擎就绪 · 零上传</span>
+        </div>
+        <div class="lang-bar" id="langBar">
+          <button class="lang-btn active" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+          <button class="lang-btn" data-lang="ko">한국어</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+        </div>
+        <a class="star-btn" id="starBtn" href="https://github.com/yuterigele/shrimp-check" target="_blank" rel="noopener noreferrer">
+          <svg class="gh-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="star-ic">⭐</span>
+          <span data-i18n="starBtn">Star on GitHub</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Capture & Interactive Skeleton -->
+      <div>
+        <div class="card">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnCamera">📷 <span data-i18n="btnCamera">同事抓拍</span></button>
+            <button class="btn" id="btnUpload">🖼️ <span data-i18n="btnUpload">相册选图</span></button>
+            <button class="btn" id="btnTimer">⏱️ <span data-i18n="btnTimer">5秒自拍</span></button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-cyan btn-sm" id="btnSimPk">⚔️ <span data-i18n="btnSimPk">模拟同事 PK</span></button>
+            <button class="btn btn-sm" id="btnCopyPk">🔗 <span data-i18n="btnCopyPk">复制 PK 链接</span></button>
+          </div>
+
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+          <input type="file" id="fileInput" accept="image/*" hidden />
+
+          <div class="presets-grid" id="presetsGrid">
+            <button class="preset-btn" data-preset="meerkat">
+              <div class="preset-title" data-i18n="p1Title">🦦 狐獴挺拔</div>
+              <div class="preset-desc" data-i18n="p1Desc">~12% 标准健康坐姿</div>
+            </button>
+            <button class="preset-btn" data-preset="casual">
+              <div class="preset-title" data-i18n="p2Title">🐢 轻度乌龟颈</div>
+              <div class="preset-desc" data-i18n="p2Desc">~42% 微微前倾</div>
+            </button>
+            <button class="preset-btn active" data-preset="laptop">
+              <div class="preset-title" data-i18n="p3Title">💻 45° 笔记本低头</div>
+              <div class="preset-desc" data-i18n="p3Desc">~76% 斜侧面 3D 纠正</div>
+            </button>
+            <button class="preset-btn" data-preset="shrimp">
+              <div class="preset-title" data-i18n="p4Title">🦐 90° 完全虾米</div>
+              <div class="preset-desc" data-i18n="p4Desc">~92% C 型脊柱虾皇</div>
+            </button>
+          </div>
+
+          <div class="mask-bar">
+            <span class="mask-label" data-i18n="maskLabel">隐私遮罩：</span>
+            <div class="seg-group" id="maskGroup">
+              <button class="seg-btn active" data-mask="skeleton" data-i18n="maskSkel">仅保留骨架</button>
+              <button class="seg-btn" data-mask="blur" data-i18n="maskBlur">重度模糊</button>
+              <button class="seg-btn" data-mask="original" data-i18n="maskOrig">原图</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <div class="angle-banner">
+              <span class="pill-tag" id="angleBadge">📐 44° Oblique · 3D Corrected</span>
+              <span class="pill-tag" id="facingBadge">👉 Facing Right</span>
+              <span class="pill-tag warn" id="modeBadge" style="display:none"></span>
+            </div>
+            <div class="countdown-overlay" id="countdownOverlay">5</div>
+            <canvas id="poseCanvas" width="640" height="480"></canvas>
+            <canvas id="hintCanvas" width="640" height="480" aria-hidden="true"></canvas>
+          </div>
+          <div class="drag-hint" id="dragHint" data-i18n="dragHint">💡 发光圆点可以拖动，微调关节让评分更准</div>
+
+          <div class="calib-bar">
+            <button class="btn btn-sm" id="btnCalib">🎯 <span data-i18n="btnCalib">两点快校准 (点耳朵→点肩膀)</span></button>
+            <button class="btn btn-sm" id="btnFlip">⇄ <span data-i18n="btnFlip">左右翻转</span></button>
+            <button class="btn btn-sm" id="btnRerun">🔄 <span data-i18n="btnRerun">重跑 AI</span></button>
+            <button class="btn btn-sm" id="btnUpper">🪑 <span data-i18n="btnUpper">上半身模式</span></button>
+          </div>
+          <div class="calib-tip" id="calibTip"></div>
+          <div class="upper-tip" id="upperTip"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Metrics & Share Card -->
+      <div>
+        <div class="card">
+          <div class="pk-banner" id="pkBanner"></div>
+
+          <div class="score-hero">
+            <canvas class="mascot-canvas" id="mascotCanvas" width="260" height="300" aria-label="Shrimp mascot"></canvas>
+            <div class="score-side">
+              <div style="font-size:12px;color:var(--muted);font-weight:700;" data-i18n="scoreLabel">SHRIMP SCORE · 虾米指数</div>
+              <div class="score-num-wrap">
+                <div class="score-num" id="scoreVal">76</div>
+                <div class="score-max">/ 100</div>
+              </div>
+              <div class="tier-badge" id="tierBadge">Full Shrimp</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-val" id="neckVal">34°</div>
+              <div class="metric-lbl" data-i18n="mNeck">头前引角</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="curveVal">28°</div>
+              <div class="metric-lbl" data-i18n="mCurve">C 型弯曲</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="loadVal">42 lbs</div>
+              <div class="metric-lbl" data-i18n="mLoad">颈椎负重</div>
+            </div>
+          </div>
+
+          <div class="roast-box">
+            <div class="roast-quote" id="roastQuote"></div>
+            <div class="roast-fix" id="roastFix"></div>
+            <div class="roast-actions">
+              <button class="btn btn-sm btn-dice" id="btnReroll" type="button"><span class="dice-ic">🎲</span> <span data-i18n="btnReroll">换一句吐槽</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-preview-header">
+            <span style="font-size:13px;font-weight:700;" data-i18n="cardTitle">🧾 诊断分享卡（长按可直接存相册）</span>
+            <div class="seg-group" id="themeGroup">
+              <button class="seg-btn active" data-theme="receipt" data-i18n="tReceipt">热敏小票</button>
+              <button class="seg-btn" data-theme="cyber" data-i18n="tCyber">赛博暗黑</button>
+            </div>
+          </div>
+
+          <div class="card-img-wrap">
+            <img id="shareImg" alt="ShrimpCheck Card" />
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;margin-bottom:0;">
+            <button class="btn btn-primary btn-sm" id="btnSaveCard">📸 <span data-i18n="btnSave">保存 / 纯净截图</span></button>
+            <button class="btn btn-sm" id="btnCopyImg">🖼️ <span data-i18n="btnCopyImg">复制图片</span></button>
+            <button class="btn btn-sm" id="btnCopySlack">📋 <span data-i18n="btnCopySlack">复制战报</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Clean Screenshot Modal -->
+  <div class="modal-backdrop" id="saveModal">
+    <img id="modalImg" class="modal-img" alt="Diagnostic Card" />
+    <div class="modal-controls">
+      <div class="modal-hint" data-i18n="modalHint">长按上方图片保存至相册，或点击隐藏按钮进行纯净截屏</div>
+      <button class="btn btn-primary btn-sm" id="btnNativeShare">📤 <span data-i18n="btnShareSys">系统分享 / 存相册</span></button>
+      <button class="btn btn-sm" id="btnToggleClean">🙈 <span data-i18n="btnClean">隐藏按钮（纯净截屏）</span></button>
+      <button class="btn btn-sm" id="btnCloseModal">✕ <span data-i18n="btnClose">关闭</span></button>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas" width="720" height="1120" hidden></canvas>
+
+  <script>
+    (function () {
+      const I18N = {
+        zh: {
+          subtitle: "100% 本地隐私 · 职场虾米坐姿检测",
+          engineReady: "本地引擎就绪 · 零上传",
+          engineAi: "MediaPipe 3D 视觉已激活",
+          btnCamera: "同事抓拍",
+          btnUpload: "相册选图",
+          btnTimer: "5秒自拍",
+          btnSimPk: "模拟同事 PK",
+          btnCopyPk: "复制 PK 链接",
+          p1Title: "🦦 狐獴挺拔",
+          p1Desc: "~12% 标准健康坐姿",
+          p2Title: "🐢 轻度乌龟颈",
+          p2Desc: "~42% 微微前倾",
+          p3Title: "💻 45° 笔记本低头",
+          p3Desc: "~76% 斜侧面 3D 纠正",
+          p4Title: "🦐 90° 完全虾米",
+          p4Desc: "~92% C 型脊柱虾皇",
+          maskLabel: "隐私遮罩：",
+          maskSkel: "仅保留骨架",
+          maskBlur: "重度模糊",
+          maskOrig: "原图",
+          btnCalib: "两点快校准 (点耳朵→点肩膀)",
+          btnFlip: "左右翻转",
+          btnRerun: "重跑 AI",
+          calibStep1: "第 1/2 步：请在画面中点击【耳朵】中心位置",
+          calibStep2: "第 2/2 步：请继续点击【肩膀】中心位置",
+          calibDone: "校准完成！已自动贴合脊柱曲线",
+          scoreLabel: "SHRIMP SCORE · 虾米指数",
+          mNeck: "头前引角",
+          mCurve: "C 型弯曲",
+          mLoad: "颈椎负重",
+          cardTitle: "🧾 诊断分享卡（长按可直接存相册）",
+          tReceipt: "热敏小票",
+          tCyber: "赛博暗黑",
+          btnSave: "保存 / 纯净截图",
+          btnCopyImg: "复制图片",
+          btnCopySlack: "复制战报",
+          modalHint: "长按上方图片保存至相册，或点图片/按钮进入纯净截屏",
+          btnShareSys: "系统分享 / 存相册",
+          btnClean: "隐藏按钮（纯净截屏）",
+          btnClose: "关闭",
+          copiedSlack: "已复制 Slack/微信战报！",
+          copiedPk: "已复制同事 PK 挑战链接！",
+          copiedImg: "诊断卡已复制到剪贴板！",
+          copyImgFail: "当前浏览器不支持直接复制图片，请长按保存",
+          facingR: "👉 面朝右侧",
+          facingL: "👈 面朝左侧",
+          obliqueTag: "斜侧面 · 已 3D 透视纠正",
+          sideTag: "标准正侧面视角",
+          joints: { nose: "鼻子", ear: "耳朵", shoulder: "肩膀", hip: "髋部" },
+          tiers: ["狐獴哨兵", "轻度摸鱼弯", "屏幕吸尘器", "完全虾米化", "C型脊柱传说"],
+          roasts: [
+            [
+              "你的脊柱笔直得像刚出厂的游标卡尺，办公室人体工学课代表就是你。",
+              "这坐姿能直接印在人体工学椅的说明书封面上，HR 都想拉你去拍入职培训片。",
+              "挺拔如狐獴哨兵——就是不知道你站岗是为了防老板，还是防需求变更。",
+              "你的脖子正在为你鼓掌：终于遇到一个不把它当快递架的主人。",
+              "满分坐姿！建议发到部门群，顺便给隔壁的虾米同事一点压力。"
+            ],
+            [
+              "脖子开始偷偷向显示器靠近了，再往前伸 5 厘米就能直接用鼻尖敲回车键。",
+              "你的头正以每小时 1 毫米的速度逼近屏幕——问就是「再看一眼这个 Bug」。",
+              "轻度摸鱼弯：上半身还在工位，灵魂已经提前钻进了 Excel 单元格。",
+              "肩膀开始内卷了，一个比一个往前凑；脊柱：开会为什么不叫我？",
+              "再这样下去，你的下巴会和键盘产生一段不可描述的感情。"
+            ],
+            [
+              "你现在的颈椎相当于挂着一台家用微波炉在写代码，建议立刻把笔记本垫高。",
+              "你的脸离屏幕只剩一个「我是不是该配眼镜」的距离，脖子已默默递交辞职信。",
+              "屏幕吸尘器上线：显示器还没开吸力，你自己先凑过去了。",
+              "这个前倾角度，已经不是在看屏幕，是在和屏幕贴贴。",
+              "颈椎正在无偿加班，且没有加班费——先垫个支架吧，别等工伤。"
+            ],
+            [
+              "经典办公虾米形态！你的脊柱正在用身体完美 Cosplay 一个巨大的问号。",
+              "背影像一张被捏皱的周报：看着很努力，实则全是折痕。",
+              "恭喜解锁成就「白灼虾米」，下一关是被需求从工位上剥壳。",
+              "你的椅背很委屈：明明买了它，却被你当摆设供了一整天。",
+              "这身段，像极了周五下午 4 点 59 分的你：整个人蜷成一团，只想下班。"
+            ],
+            [
+              "警告：已进化为深海 C 型虾皇！再不靠回椅背，下班后只能横着走出办公室。",
+              "脊柱已经弯成字母 C：Ctrl+C 完成，现在只差一个 Ctrl+Z 撤销回挺直。",
+              "深海大虾本人驾到！建议直接入驻海鲜市场，生意肯定比搬砖好。",
+              "颈椎发来 SOS：「我不是承重墙，我是被迫营业的吊车。」",
+              "这弯曲弧度，连数学老师都想拿你当抛物线教具。"
+            ]
+          ],
+          starBtn: "Star on GitHub",
+          btnReroll: "换一句吐槽",
+          btnUpper: "上半身模式",
+          upperTip: "检测到髋部被办公桌遮挡，已自动切换「上半身模式」：仅用耳朵+肩膀计算头前引角与颈椎负重，不评估躯干弯曲。",
+          upperOn: "已切换为上半身模式（仅耳朵+肩膀）",
+          fullOn: "已切换为全身模式",
+          dragHint: "💡 发光圆点可以拖动，微调关节让评分更准",
+          fixes: [
+            "保持当前状态：显示器上沿与视线平齐，双肩自然下沉放松。",
+            "调整建议：将屏幕抬高 6～8 cm，下巴微收，每 45 分钟起身接水一次。",
+            "调整建议：给笔记本加个增高架（抬高 12 cm）并外接键盘，把腰部靠实椅背。",
+            "紧急调整：显示器抬高 15 cm，双脚平踩地面，立刻做 3 组肩胛骨后缩拉伸。"
+          ],
+          pkWin: "⚔️ 同事 PK：你的虾米指数 ({me}%) 击败了同事 ({op}%)，荣膺工位虾皇！",
+          pkLose: "⚔️ 同事 PK：同事 ({op}%) 比你 ({me}%) 更像虾米，快去提醒他直起腰！"
+        },
+        en: {
+          subtitle: "100% Browser-Local · Privacy-First Posture Check",
+          engineReady: "Local Engine Ready · Zero Upload",
+          engineAi: "MediaPipe 3D Vision Active",
+          btnCamera: "Snap Coworker",
+          btnUpload: "Upload Photo",
+          btnTimer: "5s Self-Timer",
+          btnSimPk: "Simulate PK",
+          btnCopyPk: "Copy PK Link",
+          p1Title: "🦦 Meerkat Upright",
+          p1Desc: "~12% Healthy Alignment",
+          p2Title: "🐢 Casual Slouch",
+          p2Desc: "~42% Mild Tech Neck",
+          p3Title: "💻 45° Laptop Neck",
+          p3Desc: "~76% Oblique 3D Corrected",
+          p4Title: "🦐 90° Full Shrimp",
+          p4Desc: "~92% C-Curve Legend",
+          maskLabel: "Privacy Mask:",
+          maskSkel: "Skeleton Only",
+          maskBlur: "Heavy Blur",
+          maskOrig: "Original",
+          btnCalib: "2-Tap Calibrate (Ear → Shoulder)",
+          btnFlip: "Flip L/R",
+          btnRerun: "Re-run AI",
+          calibStep1: "Step 1/2: Tap on the center of the EAR",
+          calibStep2: "Step 2/2: Tap on the center of the SHOULDER",
+          calibDone: "Calibrated! Spine curve aligned.",
+          scoreLabel: "SHRIMP SCORE",
+          mNeck: "Head Tilt",
+          mCurve: "C-Curve",
+          mLoad: "Neck Load",
+          cardTitle: "🧾 Diagnostic Card (Long-press to Save)",
+          tReceipt: "Receipt",
+          tCyber: "Cyber Dark",
+          btnSave: "Save / Clean Shot",
+          btnCopyImg: "Copy Image",
+          btnCopySlack: "Copy for Slack",
+          modalHint: "Long-press image to save, or tap to hide buttons for a clean screenshot",
+          btnShareSys: "Share / Save Photo",
+          btnClean: "Hide UI (Clean Shot)",
+          btnClose: "Close",
+          copiedSlack: "Copied Wordle-style report for Slack!",
+          copiedPk: "Copied Coworker PK challenge link!",
+          copiedImg: "Card image copied to clipboard!",
+          copyImgFail: "Clipboard image unsupported here—long-press to save.",
+          facingR: "👉 Facing Right",
+          facingL: "👈 Facing Left",
+          obliqueTag: "Oblique · 3D Corrected",
+          sideTag: "True Side Profile",
+          joints: { nose: "Nose", ear: "Ear", shoulder: "Shoulder", hip: "Hip" },
+          tiers: ["Meerkat", "Casual Slouch", "Tech Neck", "Full Shrimp", "C-Curve Legend"],
+          roasts: [
+            [
+              "Your spine is straighter than a fresh ruler. Ergonomics final boss achieved.",
+              "HR wants you as the model for the onboarding ergonomics slide.",
+              "Upright like a meerkat on guard duty — mostly guarding against surprise meetings.",
+              "Your neck is applauding. Finally, an owner who doesn't treat it like a parcel shelf.",
+              "Perfect posture detected. Post it in the team chat and watch the shrimp panic."
+            ],
+            [
+              "Your neck is slowly inching toward the monitor like it's trying to read subpixels.",
+              "Your head approaches the screen at 1 mm per hour. Reason: \"just one more look at this bug.\"",
+              "Mild slouch: body at the desk, soul already inside an Excel cell.",
+              "Your shoulders are racing each other to the keyboard. Your spine wasn't invited to the meeting.",
+              "Keep this up and your chin and your keyboard will have to define the relationship."
+            ],
+            [
+              "Your cervical spine is currently holding up a microwave oven while you type.",
+              "Your face is one \"maybe I need glasses\" away from the screen. Your neck just filed its resignation.",
+              "Screen vacuum online: the monitor never turned on suction and you leaned in anyway.",
+              "At this angle you're not reading the screen. You're cuddling it.",
+              "Your neck works unpaid overtime. Prop up that laptop before HR hears about it."
+            ],
+            [
+              "Peak desk shrimp achieved. Your spine is cosplaying as a giant question mark.",
+              "You look like a crumpled weekly report: plenty of effort, mostly creases.",
+              "Achievement unlocked: Boiled Shrimp. Next level: getting peeled by incoming tasks.",
+              "Your chair's backrest feels deeply unappreciated. It came with the job, you know.",
+              "That's your exact shape at 4:59 PM on a Friday: curled up, ready to clock out."
+            ],
+            [
+              "CRITICAL SHRIMP ALERT: You have evolved into a deep-sea prawn. Lean back now!",
+              "Your spine is now the letter C. Ctrl+C done — press Ctrl+Z to sit upright again.",
+              "A deep-sea prawn has joined the chat. Consider a career at the fish market.",
+              "Your neck sends an SOS: \"I'm not a load-bearing wall, I'm a crane on unpaid overtime.\"",
+              "That curvature has math teachers reaching for the parabola chalk."
+            ]
+          ],
+          starBtn: "Star on GitHub",
+          btnReroll: "Roast Me Again",
+          btnUpper: "Upper-Body Mode",
+          upperTip: "Hip hidden behind the desk — switched to Upper-Body Mode: head tilt & neck load now use ear + shoulder only, torso curve is skipped.",
+          upperOn: "Upper-body mode on (ear + shoulder only)",
+          fullOn: "Full-body mode on",
+          dragHint: "💡 Drag the glowing dots to fine-tune the joints",
+          fixes: [
+            "Keep it up: Top of monitor at eye level, shoulders relaxed back.",
+            "Quick fix: Raise screen by 3 inches (7 cm) and tuck your chin slightly.",
+            "Quick fix: Put that laptop on a stand (+12 cm), use an external keyboard, and sit back.",
+            "Urgent fix: Raise monitor 6 inches (15 cm), plant both feet flat, and do 3 chin tucks."
+          ],
+          pkWin: "⚔️ Coworker PK: Your Shrimp Score ({me}%) beat your coworker ({op}%)!",
+          pkLose: "⚔️ Coworker PK: Coworker ({op}%) is shrimping harder than you ({me}%)!"
+        },
+        ja: {
+          subtitle: "100% ローカル処理 · プライバシー保護姿勢チェック",
+          engineReady: "ローカルエンジン準備完了 · 送信ゼロ",
+          engineAi: "MediaPipe 3D 認識有効",
+          btnCamera: "同僚を撮影",
+          btnUpload: "写真を選択",
+          btnTimer: "5秒タイマー",
+          btnSimPk: "同僚PK模擬",
+          btnCopyPk: "PKリンクコピー",
+          p1Title: "🦦 ミーアキャット姿勢",
+          p1Desc: "~12% 理想的な直立姿勢",
+          p2Title: "🐢 軽度スマホ首",
+          p2Desc: "~42% 少し前傾",
+          p3Title: "💻 45° ノートPC猫背",
+          p3Desc: "~76% 斜め3D補正済み",
+          p4Title: "🦐 90° 完全エビ姿勢",
+          p4Desc: "~92% Cカーブ伝説級",
+          maskLabel: "プライバシー:",
+          maskSkel: "骨格のみ",
+          maskBlur: "強ぼかし",
+          maskOrig: "元画像",
+          btnCalib: "2点クイック補正 (耳→肩)",
+          btnFlip: "左右反転",
+          btnRerun: "AI再実行",
+          calibStep1: "手順 1/2：【耳】の中心をタップしてください",
+          calibStep2: "手順 2/2：【肩】の中心をタップしてください",
+          calibDone: "補正完了！背骨ラインを合わせました",
+          scoreLabel: "SHRIMP SCORE · エビ指数",
+          mNeck: "頭部前傾角",
+          mCurve: "C字湾曲",
+          mLoad: "首への負荷",
+          cardTitle: "🧾 診断カード（長押しで保存可能）",
+          tReceipt: "レシート風",
+          tCyber: "サイバー風",
+          btnSave: "保存 / クリーン撮影",
+          btnCopyImg: "画像コピー",
+          btnCopySlack: "Slack用コピー",
+          modalHint: "画像を長押しして保存、またはタップしてUIを非表示",
+          btnShareSys: "共有 / 写真に保存",
+          btnClean: "ボタン非表示（スクショ用）",
+          btnClose: "閉じる",
+          copiedSlack: "Slack用レポートをコピーしました！",
+          copiedPk: "同僚PK対戦リンクをコピーしました！",
+          copiedImg: "診断カードをコピーしました！",
+          copyImgFail: "長押しして画像を保存してください",
+          facingR: "👉 右向き",
+          facingL: "👈 左向き",
+          obliqueTag: "斜めアングル · 3D補正済",
+          sideTag: "真横アングル",
+          joints: { nose: "鼻", ear: "耳", shoulder: "肩", hip: "腰" },
+          tiers: ["ミーアキャット", "ちょい猫背", "ストレートネック", "完全エビ姿勢", "Cカーブ伝説"],
+          roasts: [
+            [
+              "定規のように真っ直ぐな背骨！オフィスの人間工学マスターです。",
+              "人事が新人研修のモデルに採用したがるレベルの完璧な姿勢です。",
+              "見張り番のミーアキャット並みの直立。守っているのは突然の会議かもしれません。",
+              "首が拍手しています。荷物置き場扱いしない持ち主に、ようやく出会えました。",
+              "満点の姿勢！チャットに貼って、隣の席のエビ同僚にプレッシャーをかけましょう。"
+            ],
+            [
+              "画面に顔を近づけすぎ！あと5cmで鼻先でEnterキーを押せそうです。",
+              "頭が時速1mmで画面に接近中。理由は「このバグ、あと一回だけ見たい」。",
+              "軽い猫背：体は席に、魂は先にExcelのセルへ入り込んでいます。",
+              "肩が我先にとキーボードへ前のめり。背骨は会議に呼ばれていません。",
+              "このままだと、あごとキーボードが特別な関係になってしまいます。"
+            ],
+            [
+              "今のあなたの首には電子レンジ1台分の重さがかかっています。",
+              "顔と画面の距離は「眼鏡を作るべき？」の一歩手前。首は静かに退職届を書いています。",
+              "画面は吸引力をオンにしていないのに、あなたの方から吸い寄せられています。",
+              "この前傾角度、もう画面を見ているのではなく、画面とハグしています。",
+              "首は残業中ですが残業代はゼロ。ノートPCスタンドの導入をおすすめします。"
+            ],
+            [
+              "見事なデスクワーク海老！背骨が巨大なクエスチョンマークになっています。",
+              "丸められた週報のような背中。頑張っているように見えて、折り目だらけです。",
+              "実績解除「茹でエビ」。次のステージは、タスクに殻をむかれることです。",
+              "椅子の背もたれが泣いています。一日中、出番がないままです。",
+              "金曜16時59分のあなたそのもの。全身で「早く帰りたい」と丸まっています。"
+            ],
+            [
+              "警告：深海エビに進化しました！今すぐ背もたれに寄りかかってください。",
+              "背骨がアルファベットのCに。Ctrl+Cは完了、あとはCtrl+Zで背筋を元に戻すだけ。",
+              "深海エビ、チャットに参戦！水産市場への転職も視野に入れましょう。",
+              "首からSOS：「私は耐力壁じゃない、無給残業中のクレーンです」。",
+              "この湾曲、数学の先生が放物線の教材に使いたがっています。"
+            ]
+          ],
+          starBtn: "GitHubでStar",
+          btnReroll: "別の毒舌に変更",
+          btnUpper: "上半身モード",
+          upperTip: "腰が机で隠れているため「上半身モード」に自動切替：耳と肩だけで頭部前傾角と首への負荷を計算し、体幹の湾曲は評価しません。",
+          upperOn: "上半身モードに切り替えました（耳＋肩のみ）",
+          fullOn: "全身モードに切り替えました",
+          dragHint: "💡 光る点をドラッグして関節を微調整できます",
+          fixes: [
+            "完璧です：モニター上端を目線の高さに保ち、肩の力を抜きましょう。",
+            "改善ヒント：画面を7cm高くし、軽く顎を引いて作業しましょう。",
+            "改善ヒント：ノートPCスタンド（+12cm）と外付けキーボードを使いましょう。",
+            "緊急ケア：モニターを15cm上げ、3回ほど肩甲骨を寄せるストレッチを！"
+          ],
+          pkWin: "⚔️ 同僚PK：あなたのエビ指数 ({me}%) が同僚 ({op}%) に勝利！",
+          pkLose: "⚔️ 同僚PK：同僚 ({op}%) の方があなた ({me}%) よりエビ化しています！"
+        },
+        ko: {
+          subtitle: "100% 로컬 처리 · 사진 유출 없는 거북목/새우등 측정",
+          engineReady: "로컬 엔진 준비 완료 · 서버 전송 없음",
+          engineAi: "MediaPipe 3D 비전 활성",
+          btnCamera: "동료 찍어주기",
+          btnUpload: "사진 업로드",
+          btnTimer: "5초 셀프타이머",
+          btnSimPk: "동료 PK 시뮬",
+          btnCopyPk: "PK 링크 복사",
+          p1Title: "🦦 미어캣 바른자세",
+          p1Desc: "~12% 표준 건강한 자세",
+          p2Title: "🐢 경미한 거북목",
+          p2Desc: "~42% 살짝 앞으로 기울어짐",
+          p3Title: "💻 45° 노트북 거북목",
+          p3Desc: "~76% 사선 3D 보정 완료",
+          p4Title: "🦐 90° 완벽한 새우등",
+          p4Desc: "~92% C커브 전설 등급",
+          maskLabel: "프라이버시:",
+          maskSkel: "뼈대만 표시",
+          maskBlur: "강한 블러",
+          maskOrig: "원본",
+          btnCalib: "2점 빠른 보정 (귀→어깨)",
+          btnFlip: "좌우 반전",
+          btnRerun: "AI 재실행",
+          calibStep1: "1/2단계: 화면에서 【귀】 중심을 터치하세요",
+          calibStep2: "2/2단계: 이어서 【어깨】 중심을 터치하세요",
+          calibDone: "보정 완료! 척추 곡선이 정렬되었습니다",
+          scoreLabel: "SHRIMP SCORE · 새우 지수",
+          mNeck: "목 전방각",
+          mCurve: "C자 굽음",
+          mLoad: "경추 하중",
+          cardTitle: "🧾 진단 카드 (길게 눌러 앨범 저장)",
+          tReceipt: "영수증 스타일",
+          tCyber: "사이버 다크",
+          btnSave: "저장 / 깔끔 캡처",
+          btnCopyImg: "이미지 복사",
+          btnCopySlack: "Slack 리포트 복사",
+          modalHint: "이미지를 길게 눌러 저장하거나 화면을 터치해 버튼을 숨기세요",
+          btnShareSys: "공유 / 사진 저장",
+          btnClean: "버튼 숨기기 (캡처용)",
+          btnClose: "닫기",
+          copiedSlack: "Slack 리포트가 복사되었습니다!",
+          copiedPk: "동료 PK 도전 링크가 복사되었습니다!",
+          copiedImg: "진단 카드가 클립보드에 복사되었습니다!",
+          copyImgFail: "이미지를 길게 눌러 저장해 주세요",
+          facingR: "👉 오른쪽 방향",
+          facingL: "👈 왼쪽 방향",
+          obliqueTag: "사선 촬영 · 3D 원근 보정됨",
+          sideTag: "정측면 촬영",
+          joints: { nose: "코", ear: "귀", shoulder: "어깨", hip: "골반" },
+          tiers: ["미어캣", "살짝 굽은등", "거북목 주의", "완벽한 새우", "C커브 전설"],
+          roasts: [
+            [
+              "자처럼 곧게 뻗은 척추! 사무실 인체공학의 살아있는 교과서입니다.",
+              "신입 교육 자료 모델로 인사팀이 탐낼 만한 완벽한 자세입니다.",
+              "경계 서는 미어캣 같은 꼿꼿함. 다만 지키는 대상은 갑작스러운 회의일지도요.",
+              "목이 박수를 치고 있어요. 자기를 택배 선반 취급 안 하는 주인은 오랜만이거든요.",
+              "만점 자세! 팀 채팅방에 올려서 옆자리 새우 동료에게 압박을 줘 보세요."
+            ],
+            [
+              "목이 모니터 속으로 빨려 들어가고 있어요. 5cm만 더 가면 코로 엔터키 치겠어요.",
+              "머리가 시속 1mm로 화면에 접근 중입니다. 사유: '이 버그 딱 한 번만 더 볼게요'.",
+              "살짝 굽은 등: 몸은 자리에, 영혼은 이미 엑셀 셀 속으로 입장했습니다.",
+              "어깨들이 키보드를 향해 경쟁 중이에요. 척추는 회의에 초대받지 못했네요.",
+              "이대로면 턱과 키보드가 특별한 사이로 발전하겠는데요."
+            ],
+            [
+              "지금 당신의 목뼈는 전자레인지 한 대를 이고 코딩하는 중입니다.",
+              "얼굴과 화면 사이는 '안경 맞춰야 하나?' 직전 거리. 목은 조용히 사직서를 쓰는 중이에요.",
+              "화면은 흡입력을 켜지도 않았는데 당신이 먼저 빨려 들어갔네요.",
+              "이 각도면 화면을 보는 게 아니라 화면을 껴안고 있는 겁니다.",
+              "목은 야근 중인데 수당은 없어요. 노트북 거치대부터 하나 들여 주세요."
+            ],
+            [
+              "완벽한 오피스 새우 자세! 척추가 거대한 물음표 모양을 코스프레하고 있네요.",
+              "구겨진 주간보고서 같은 뒷모습. 열심히 한 것 같지만 대부분 주름입니다.",
+              "업적 달성: 삶은 새우. 다음 단계는 업무에게 껍질이 까지는 것입니다.",
+              "의자 등받이가 서운해해요. 하루 종일 한 번도 안 불러 줬거든요.",
+              "금요일 오후 4시 59분의 당신 그대로네요. 온몸으로 '퇴근하고 싶다'를 외치는 모양."
+            ],
+            [
+              "경고: 심해 대하로 진화했습니다! 지금 당장 등받이에 허리를 붙이세요!",
+              "척추가 알파벳 C가 되었습니다. Ctrl+C는 끝났으니 Ctrl+Z로 허리를 되돌리세요.",
+              "심해 대하께서 채팅방에 입장하셨습니다. 수산시장 이직도 고려해 보세요.",
+              "목에서 SOS: '저는 내력벽이 아니라 무급 야근 중인 크레인입니다.'",
+              "이 곡률, 수학 선생님이 포물선 교구로 쓰고 싶어 하실 정도예요."
+            ]
+          ],
+          starBtn: "GitHub Star",
+          btnReroll: "다른 독설로 바꾸기",
+          btnUpper: "상체 모드",
+          upperTip: "골반이 책상에 가려져 '상체 모드'로 자동 전환했어요. 귀와 어깨만으로 목 전방각과 경추 하중을 계산하며, 몸통 굽음은 평가하지 않습니다.",
+          upperOn: "상체 모드로 전환됨 (귀+어깨만 사용)",
+          fullOn: "전신 모드로 전환됨",
+          dragHint: "💡 빛나는 점을 드래그해 관절 위치를 미세 조정하세요",
+          fixes: [
+            "현재 자세 유지: 모니터 상단을 눈높이에 맞추고 어깨 힘을 빼세요.",
+            "교정 팁: 화면을 7cm 높이고 턱을 살짝 당겨주세요.",
+            "교정 팁: 노트북 거치대(+12cm)와 외장 키보드를 사용해 시선을 높이세요.",
+            "긴급 처방: 모니터를 15cm 높이고 턱 당기기 스트레칭을 3회 실시하세요."
+          ],
+          pkWin: "⚔️ 동료 PK: 당신의 새우 지수 ({me}%)가 동료 ({op}%)를 이겼습니다!",
+          pkLose: "⚔️ 동료 PK: 동료 ({op}%)가 당신 ({me}%)보다 더 심한 새우등입니다!"
+        },
+        es: {
+          subtitle: "100% Local · Detector de Postura de Camarón sin Subir Fotos",
+          engineReady: "Motor Local Listo · Cero Subidas",
+          engineAi: "Visión 3D MediaPipe Activa",
+          btnCamera: "Foto a Colega",
+          btnUpload: "Subir Foto",
+          btnTimer: "Temporizador 5s",
+          btnSimPk: "Simular PK",
+          btnCopyPk: "Copiar Link PK",
+          p1Title: "🦦 Suricata Erguido",
+          p1Desc: "~12% Postura Saludable",
+          p2Title: "🐢 Cuello Técnico Leve",
+          p2Desc: "~42% Inclinación Leve",
+          p3Title: "💻 45° Laptop Encorvado",
+          p3Desc: "~76% Corrección 3D Oblicua",
+          p4Title: "🦐 90° Camarón Total",
+          p4Desc: "~92% Leyenda Curva-C",
+          maskLabel: "Privacidad:",
+          maskSkel: "Solo Esqueleto",
+          maskBlur: "Desenfoque",
+          maskOrig: "Original",
+          btnCalib: "Calibrar 2 Toques (Oreja → Hombro)",
+          btnFlip: "Voltear",
+          btnRerun: "Re-ejecutar IA",
+          calibStep1: "Paso 1/2: Toca el centro de la OREJA",
+          calibStep2: "Paso 2/2: Toca el centro del HOMBRO",
+          calibDone: "¡Calibrado! Curva espinal alineada.",
+          scoreLabel: "SHRIMP SCORE · ÍNDICE CAMARÓN",
+          mNeck: "Inclinación",
+          mCurve: "Curva C",
+          mLoad: "Carga Cervical",
+          cardTitle: "🧾 Tarjeta Diagnóstico (Mantén pulsado para guardar)",
+          tReceipt: "Ticket",
+          tCyber: "Cyber Oscuro",
+          btnSave: "Guardar / Captura",
+          btnCopyImg: "Copiar Imagen",
+          btnCopySlack: "Copiar para Slack",
+          modalHint: "Mantén pulsada la imagen para guardar o toca para ocultar botones",
+          btnShareSys: "Compartir / Guardar",
+          btnClean: "Ocultar Botones (Captura)",
+          btnClose: "Cerrar",
+          copiedSlack: "¡Reporte copiado para Slack!",
+          copiedPk: "¡Enlace de reto PK copiado!",
+          copiedImg: "¡Imagen copiada al portapapeles!",
+          copyImgFail: "Mantén pulsada la imagen para guardarla.",
+          facingR: "👉 Mirando Derecha",
+          facingL: "👈 Mirando Izquierda",
+          obliqueTag: "Oblicuo · Corregido en 3D",
+          sideTag: "Perfil Lateral Real",
+          joints: { nose: "Nariz", ear: "Oreja", shoulder: "Hombro", hip: "Cadera" },
+          tiers: ["Suricata", "Encorvado Leve", "Cuello Tech", "Camarón Total", "Leyenda Curva-C"],
+          roasts: [
+            [
+              "Tu columna está más recta que una regla nueva. Eres el jefe final de la ergonomía.",
+              "RR. HH. quiere usarte de modelo en la presentación de ergonomía para nuevos.",
+              "Erguido como suricata de guardia, aunque lo que vigilas son las reuniones sorpresa.",
+              "Tu cuello te aplaude: por fin un dueño que no lo usa de estante de paquetes.",
+              "¡Postura perfecta! Mándalo al chat del equipo y mira cómo tiemblan los camarones."
+            ],
+            [
+              "Tu cuello se acerca lentamente al monitor como si quisiera leer los subpíxeles.",
+              "Tu cabeza se acerca a la pantalla a 1 mm por hora. Motivo: «solo una mirada más a este bug».",
+              "Encorvado leve: el cuerpo en la silla, el alma ya dentro de una celda de Excel.",
+              "Tus hombros compiten por llegar al teclado. A tu columna no la invitaron a la reunión.",
+              "Así, tu barbilla y el teclado acabarán teniendo una relación seria."
+            ],
+            [
+              "Tu cuello sostiene ahora mismo el peso de un microondas mientras escribes código.",
+              "Tu cara está a un «quizá necesito gafas» de la pantalla. Tu cuello ya entregó la renuncia.",
+              "Aspiradora de pantalla activada: el monitor ni encendió la succión y ya te inclinaste.",
+              "Con ese ángulo no estás leyendo la pantalla, la estás abrazando.",
+              "Tu cuello hace horas extra sin cobrar. Sube ese portátil con un soporte, por favor."
+            ],
+            [
+              "Modo camarón de oficina activado. Tu espalda hace cosplay de signo de interrogación.",
+              "Pareces un informe semanal arrugado: mucho esfuerzo aparente, sobre todo pliegues.",
+              "Logro desbloqueado: Camarón Hervido. Siguiente nivel: que las tareas te pelen.",
+              "El respaldo de tu silla se siente ignorado. Venía incluido, ¿sabes?",
+              "Esa es tu forma exacta a las 16:59 de un viernes: hecho un ovillo, listo para fichar."
+            ],
+            [
+              "ALERTA CRÍTICA: Has evolucionado a langostino abisal. ¡Apóyate en el respaldo ya!",
+              "Tu columna ya es la letra C. Ctrl+C hecho; falta Ctrl+Z para volver a sentarte recto.",
+              "Un langostino abisal se ha unido al chat. Valora una carrera en la pescadería.",
+              "Tu cuello envía un SOS: «No soy un muro de carga, soy una grúa en horas extra sin pagar».",
+              "Esa curvatura hace que los profesores de mates busquen la tiza para dibujar parábolas."
+            ]
+          ],
+          starBtn: "Star en GitHub",
+          btnReroll: "Otra pulla",
+          btnUpper: "Modo medio cuerpo",
+          upperTip: "Cadera oculta tras el escritorio: se activó el Modo medio cuerpo. La inclinación y la carga cervical usan solo oreja y hombro; no se evalúa la curva del torso.",
+          upperOn: "Modo medio cuerpo activado (solo oreja + hombro)",
+          fullOn: "Modo cuerpo completo activado",
+          dragHint: "💡 Arrastra los puntos brillantes para afinar las articulaciones",
+          fixes: [
+            "Sigue así: Borde superior del monitor a la altura de los ojos, hombros relajados.",
+            "Ajuste rápido: Sube la pantalla 7 cm y mete ligeramente la barbilla.",
+            "Ajuste rápido: Usa un soporte para laptop (+12 cm) y teclado externo.",
+            "Ajuste urgente: Sube el monitor 15 cm, apoya los pies y estira los hombros."
+          ],
+          pkWin: "⚔️ PK Colega: ¡Tu Índice Camarón ({me}%) venció a tu colega ({op}%)!",
+          pkLose: "⚔️ PK Colega: ¡Tu colega ({op}%) está más encorvado que tú ({me}%)!"
+        }
+      };
+
+      const PRESETS = {
+        meerkat: {
+          oblique: 8,
+          joints: {
+            nose: { x: 0.63, y: 0.23 },
+            ear: { x: 0.56, y: 0.22 },
+            shoulder: { x: 0.55, y: 0.42 },
+            hip: { x: 0.54, y: 0.78 }
+          }
+        },
+        casual: {
+          oblique: 15,
+          joints: {
+            nose: { x: 0.67, y: 0.27 },
+            ear: { x: 0.60, y: 0.25 },
+            shoulder: { x: 0.53, y: 0.43 },
+            hip: { x: 0.52, y: 0.78 }
+          }
+        },
+        laptop: {
+          oblique: 44,
+          joints: {
+            nose: { x: 0.37, y: 0.36 },
+            ear: { x: 0.45, y: 0.30 },
+            shoulder: { x: 0.56, y: 0.43 },
+            hip: { x: 0.63, y: 0.78 }
+          }
+        },
+        shrimp: {
+          oblique: 12,
+          joints: {
+            nose: { x: 0.76, y: 0.39 },
+            ear: { x: 0.69, y: 0.34 },
+            shoulder: { x: 0.53, y: 0.45 },
+            hip: { x: 0.48, y: 0.78 }
+          }
+        }
+      };
+
+      const state = {
+        lang: "zh",
+        mask: "skeleton",
+        theme: "receipt",
+        obliqueDeg: 44,
+        img: null,
+        joints: JSON.parse(JSON.stringify(PRESETS.laptop.joints)),
+        dragging: null,
+        pointerPos: null,
+        calibStep: 0,
+        pkOpponent: null,
+        mpLandmarker: null,
+        mpReady: false,
+        upperBody: false,
+        upperAuto: false,
+        roastIdx: Math.floor(Math.random() * 5),
+        mascotScore: null,
+        lastMetrics: null,
+        hintDone: false
+      };
+      const REPO_URL = "https://github.com/yuterigele/shrimp-check";
+      const REPO_SHORT = "github.com/yuterigele/shrimp-check";
+      const HINT_KEY = "shrimpcheck.dragHintDone";
+      try { state.hintDone = localStorage.getItem(HINT_KEY) === "1"; } catch (e) {}
+      const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+      const poseCanvas = document.getElementById("poseCanvas");
+      const ctx = poseCanvas.getContext("2d");
+      const exportCanvas = document.getElementById("exportCanvas");
+      const ectx = exportCanvas.getContext("2d");
+      const shareImg = document.getElementById("shareImg");
+      const modalImg = document.getElementById("modalImg");
+      const hintCanvas = document.getElementById("hintCanvas");
+      const hctx = hintCanvas.getContext("2d");
+      const mascotCanvas = document.getElementById("mascotCanvas");
+      const mctx = mascotCanvas.getContext("2d");
+
+      // Very light haptic feedback (mobile browsers that support the Vibration API)
+      let lastHapticAt = 0;
+      function haptic() {
+        const now = Date.now();
+        if (now - lastHapticAt < 80) return;
+        lastHapticAt = now;
+        try {
+          if (navigator.vibrate) navigator.vibrate(15);
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      // Parse PK param from URL if present
+      (function parseUrlPk() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const pk = params.get("pk");
+          if (pk) {
+            const parsed = JSON.parse(atob(pk));
+            if (parsed && typeof parsed.score === "number" && parsed.joints) {
+              state.pkOpponent = parsed;
+            }
+          }
+        } catch (e) {}
+      })();
+
+      // Non-blocking background loader for MediaPipe 3D PoseLandmarker
+      async function initMediaPipeBackground() {
+        try {
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("timeout")), 12000)
+          );
+          const loadPromise = (async () => {
+            const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+            const fileset = await vision.FilesetResolver.forVisionTasks(
+              "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+            );
+            const landmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+              baseOptions: {
+                modelAssetPath:
+                  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+                delegate: "CPU"
+              },
+              runningMode: "IMAGE",
+              numPoses: 1
+            });
+            return landmarker;
+          })();
+
+          state.mpLandmarker = await Promise.race([loadPromise, timeoutPromise]);
+          state.mpReady = true;
+          const statusEl = document.getElementById("engineText");
+          statusEl.setAttribute("data-i18n", "engineAi");
+          statusEl.textContent = I18N[state.lang].engineAi;
+          if (state.img) {
+            runAiDetection();
+          }
+        } catch (err) {
+          // Graceful fallback: local interactive + 2-tap calibration remains 100% operational
+        }
+      }
+
+      function runAiDetection() {
+        if (!state.img || !state.mpLandmarker) return;
+        try {
+          const result = state.mpLandmarker.detect(state.img);
+          if (!result || !result.landmarks || !result.landmarks.length) return;
+          const lm = result.landmarks[0];
+          const wlm = result.worldLandmarks && result.worldLandmarks[0];
+
+          // Side selection uses ear + shoulder only, so a desk-occluded hip cannot flip the facing side
+          const leftVis = (lm[7].visibility || 0) + (lm[11].visibility || 0);
+          const rightVis = (lm[8].visibility || 0) + (lm[12].visibility || 0);
+          const isLeft = leftVis >= rightVis;
+
+          const ear = lm[isLeft ? 7 : 8];
+          const shoulder = lm[isLeft ? 11 : 12];
+          const hip = lm[isLeft ? 23 : 24];
+          const nose = lm[0];
+
+          // Desk occlusion fallback: hip hidden / off-frame -> upper-body mode (ear + shoulder only)
+          const hipVis = hip && typeof hip.visibility === "number" ? hip.visibility : 0;
+          const hipOccluded = hipVis < 0.4 || hip.y > 1.02;
+
+          state.joints = {
+            nose: { x: clamp(nose.x, 0.05, 0.95), y: clamp(nose.y, 0.05, 0.95) },
+            ear: { x: clamp(ear.x, 0.05, 0.95), y: clamp(ear.y, 0.05, 0.95) },
+            shoulder: { x: clamp(shoulder.x, 0.05, 0.95), y: clamp(shoulder.y, 0.05, 0.95) },
+            hip: {
+              x: clamp(hipOccluded ? shoulder.x : hip.x, 0.05, 0.95),
+              y: clamp(hipOccluded ? Math.min(0.92, shoulder.y + 0.34) : hip.y, 0.05, 0.95)
+            }
+          };
+          state.upperBody = hipOccluded;
+          state.upperAuto = hipOccluded;
+          if (hipOccluded) showToast(I18N[state.lang].upperOn);
+
+          // Estimate 3D oblique camera angle from shoulder vector
+          if (wlm) {
+            const dx = wlm[12].x - wlm[11].x;
+            const dz = wlm[12].z - wlm[11].z;
+            const shoulderYaw = Math.abs((Math.atan2(dx, dz) * 180) / Math.PI);
+            const oblique = Math.round(Math.min(65, Math.abs(90 - shoulderYaw)));
+            state.obliqueDeg = oblique < 12 ? 0 : oblique;
+          }
+          updateAll();
+          if (state.lastMetrics && state.lastMetrics.shrimpScore > 80) haptic();
+        } catch (e) {}
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function computeMetrics() {
+        const w = poseCanvas.width;
+        const h = poseCanvas.height;
+        const pNose = { x: state.joints.nose.x * w, y: state.joints.nose.y * h };
+        const pEar = { x: state.joints.ear.x * w, y: state.joints.ear.y * h };
+        const pShoulder = { x: state.joints.shoulder.x * w, y: state.joints.shoulder.y * h };
+        const pHip = { x: state.joints.hip.x * w, y: state.joints.hip.y * h };
+
+        const facing = pNose.x >= pEar.x ? 1 : -1;
+        const cosOblique = Math.max(0.52, Math.cos((state.obliqueDeg * Math.PI) / 180));
+
+        const calcForwardDeg = (from, to) => {
+          const forwardDx = ((to.x - from.x) * facing) / cosOblique;
+          const upDy = Math.max(10, from.y - to.y);
+          return (Math.atan2(forwardDx, upDy) * 180) / Math.PI;
+        };
+
+        const rawNeckAngle = calcForwardDeg(pShoulder, pEar);
+        // Upper-body mode: hip unreliable -> never infer torso lean / C-curve from it
+        const upper = !!state.upperBody;
+        const torsoAngle = upper ? 0 : calcForwardDeg(pHip, pShoulder);
+
+        // Include downward laptop gaze pitch (ear -> nose)
+        const gazeDx = ((pNose.x - pEar.x) * facing) / cosOblique;
+        const gazeDy = pNose.y - pEar.y;
+        const gazePitch = Math.max(0, (Math.atan2(gazeDy, Math.max(12, gazeDx)) * 180) / Math.PI - 12);
+
+        const neckAngle = Math.round(clamp(rawNeckAngle + gazePitch * 0.42, 0, 75));
+        const cCurveAngle = upper ? 0 : Math.round(clamp(Math.max(0, neckAngle - torsoAngle), 0, 80));
+
+        const neckPenalty = clamp((neckAngle - 6) / 40, 0, 1);
+        const curvePenalty = clamp((cCurveAngle - 8) / 38, 0, 1);
+        const slumpPenalty = clamp((Math.abs(torsoAngle) - 10) / 30, 0, 1);
+
+        const shrimpScore = upper
+          ? Math.round(clamp(neckPenalty * 100, 0, 100))
+          : Math.round(
+              clamp((neckPenalty * 0.56 + curvePenalty * 0.30 + slumpPenalty * 0.14) * 100, 0, 100)
+            );
+
+        const effectiveHeadLbs = Math.round(estimateHeadLoadLbs(neckAngle));
+        const effectiveHeadKg = (effectiveHeadLbs * 0.453592).toFixed(1);
+
+        const tierIdx =
+          shrimpScore < 20 ? 0 :
+          shrimpScore < 45 ? 1 :
+          shrimpScore < 70 ? 2 :
+          shrimpScore < 88 ? 3 : 4;
+
+        const fixIdx =
+          shrimpScore < 22 ? 0 :
+          shrimpScore < 50 ? 1 :
+          shrimpScore < 78 ? 2 : 3;
+
+        return {
+          facing,
+          upperBody: upper,
+          neckAngle,
+          torsoAngle: Math.round(torsoAngle),
+          cCurveAngle,
+          effectiveHeadLbs,
+          effectiveHeadKg,
+          shrimpScore,
+          tierIdx,
+          fixIdx,
+          px: { nose: pNose, ear: pEar, shoulder: pShoulder, hip: pHip }
+        };
+      }
+
+      function estimateHeadLoadLbs(deg) {
+        const table = [
+          [0, 12],
+          [15, 27],
+          [30, 40],
+          [45, 49],
+          [60, 60]
+        ];
+        if (deg <= 0) return 12;
+        if (deg >= 60) return 60;
+        for (let i = 0; i < table.length - 1; i++) {
+          const [d1, w1] = table[i];
+          const [d2, w2] = table[i + 1];
+          if (deg >= d1 && deg <= d2) {
+            return w1 + ((deg - d1) / (d2 - d1)) * (w2 - w1);
+          }
+        }
+        return 12;
+      }
+
+      // ---------------------------------------------------------------
+      // Shrimp mascot: pure vector (Canvas 2D). Body curl is driven by score 0..100.
+      // 0%  : upright & proud · 50% : slight hunch · 85%+ : deep-sea "C" shrimp w/ sweat + "?"
+      // ---------------------------------------------------------------
+      function mixRgb(a, b, k) {
+        return [0, 1, 2].map((i) => Math.round(a[i] * (1 - k) + b[i] * k));
+      }
+      function rgbShade(c3, d) {
+        return `rgb(${clamp(c3[0] + d, 0, 255)},${clamp(c3[1] + d, 0, 255)},${clamp(c3[2] + d, 0, 255)})`;
+      }
+
+      function drawShrimpMascot(c, bx, by, bw, bh, score, o) {
+        o = o || {};
+        const facing = o.facing === -1 ? -1 : 1;
+        const t = o.t || 0;
+        const outline = o.outline || "#8f2c10";
+        const ink = "#2a1410";
+        const s = clamp(score, 0, 100) / 100;
+        const mood = s < 0.3 ? 0 : s < 0.62 ? 1 : s < 0.85 ? 2 : 3;
+        const base = mixRgb([255, 164, 116], [238, 56, 38], clamp(s * 1.1, 0, 1));
+        const n = 7;
+        const step = 11.5;
+        // Piecewise curl table (score -> total spine turn in degrees):
+        // upright -> slight hunch at 50% -> deep C-shape from 85%
+        const CURL = [[0, 0], [0.2, 8], [0.5, 46], [0.7, 104], [0.85, 192], [1, 232]];
+        let curlDeg = 232;
+        for (let i = 1; i < CURL.length; i++) {
+          if (s <= CURL[i][0]) {
+            const k0 = CURL[i - 1], k1 = CURL[i];
+            curlDeg = k0[1] + ((s - k0[0]) / (k1[0] - k0[0])) * (k1[1] - k0[1]);
+            break;
+          }
+        }
+        const total = (curlDeg * Math.PI) / 180; // total spine curl
+        const P = [{ x: 0, y: 0 }];
+        const A = [];
+        for (let k = 0; k < n; k++) {
+          const a = -Math.PI / 2 + total * Math.pow((k + 0.5) / n, 1.35);
+          A.push(a);
+          P.push({ x: P[k].x + Math.cos(a) * step, y: P[k].y + Math.sin(a) * step });
+        }
+        const half = (k) => 6.5 + 5.8 * Math.pow(clamp(k / (n - 1), 0, 1), 0.7);
+        const Ah = A[n - 1];
+        const dirH = { x: Math.cos(Ah), y: Math.sin(Ah) };
+        const H = { x: P[n].x + dirH.x * 4, y: P[n].y + dirH.y * 4 };
+        const rot = Ah + Math.PI / 2;
+        const loc = (lx, ly) => ({
+          x: H.x + lx * Math.cos(rot) - ly * Math.sin(rot),
+          y: H.y + lx * Math.sin(rot) + ly * Math.cos(rot)
+        });
+        const sway = Math.sin(t * 2.4) * 1.6 * (1 - s * 0.6);
+
+        // antennae (local head space)
+        const ant1 = { c: [10, -26 + 10 * s], e: [18 - 8 * s + sway, -34 + 50 * s] };
+        const ant2 = { c: [-8, -27 + 8 * s], e: [-14 + 4 * s - sway, -30 + 46 * s] };
+
+        // --- bounding box (unit space) ---
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        const grow = (x, y, r) => {
+          minX = Math.min(minX, x - r); maxX = Math.max(maxX, x + r);
+          minY = Math.min(minY, y - r); maxY = Math.max(maxY, y + r);
+        };
+        P.forEach((p, k) => grow(p.x, p.y, half(Math.min(k, n - 1)) + 3));
+        grow(H.x, H.y, 17);
+        const fanDir = A[0] + Math.PI;
+        grow(P[0].x + Math.cos(fanDir) * 15, P[0].y + Math.sin(fanDir) * 15, 9);
+        [ant1.e, ant2.e, [2, -29]].forEach((e) => {
+          const w = loc(e[0], e[1]);
+          grow(w.x, w.y, 3);
+        });
+        const outer = { x: Math.sin(Ah), y: -Math.cos(Ah) };
+        const drops = [];
+        if (s >= 0.6) drops.push({ x: H.x + outer.x * 21 + dirH.x * 6, y: H.y + outer.y * 21 + dirH.y * 6, r: 2.8 });
+        if (s >= 0.85) drops.push({ x: H.x + outer.x * 28 - dirH.x * 8, y: H.y + outer.y * 28 - dirH.y * 8, r: 2.2 });
+        drops.forEach((d) => grow(d.x, d.y + 6, d.r + 8));
+        const bodyMaxX = maxX, bodyMinY = minY;
+        const marks = [];
+        if (s >= 0.85) {
+          marks.push({ x: bodyMaxX + 7, y: bodyMinY + 6, size: 24, rot: 0.2 });
+          marks.push({ x: bodyMaxX - 1, y: bodyMinY + 26, size: 15, rot: -0.25 });
+        } else if (s < 0.2) {
+          marks.push({ x: bodyMaxX + 7, y: bodyMinY + 12, size: 8, spark: true });
+          marks.push({ x: bodyMaxX + 0, y: bodyMinY + 28, size: 5, spark: true });
+        }
+        marks.forEach((m) => grow(m.x, m.y, m.size * 0.55 + 2));
+
+        const bwU = maxX - minX;
+        const bhU = maxY - minY;
+        const sc = Math.min((Math.min(bw / 90, bh / 140)) * (1 + 0.45 * s), bw / bwU, bh / bhU) * 0.95;
+        const bob = o.t !== undefined ? Math.sin(t * 2) * bh * 0.008 : 0;
+
+        c.save();
+        c.translate(bx + bw / 2, by + bh / 2 + bob);
+        c.scale(facing * sc, sc);
+        c.translate(-(minX + maxX) / 2, -(minY + maxY) / 2);
+        c.lineJoin = "round";
+        c.lineCap = "round";
+
+        // tail fan
+        c.lineWidth = 1.4;
+        c.strokeStyle = outline;
+        [-0.62, 0, 0.62].forEach((off) => {
+          const ang = fanDir + off;
+          c.beginPath();
+          c.ellipse(P[0].x + Math.cos(ang) * 8, P[0].y + Math.sin(ang) * 8, 10, 5, ang, 0, Math.PI * 2);
+          c.fillStyle = rgbShade(base, -26);
+          c.fill();
+          c.stroke();
+        });
+
+        // swimmerets (legs) on belly side
+        c.strokeStyle = outline;
+        c.lineWidth = 1.7;
+        for (let k = 1; k < n; k++) {
+          const a = A[k - 1];
+          const nx = -Math.sin(a), ny = Math.cos(a);
+          const bxp = P[k].x + nx * half(k) * 0.8;
+          const byp = P[k].y + ny * half(k) * 0.8;
+          c.beginPath();
+          c.moveTo(bxp, byp);
+          c.lineTo(bxp + nx * 4.6 - Math.cos(a) * 3.2, byp + ny * 4.6 - Math.sin(a) * 3.2);
+          c.stroke();
+        }
+
+        // segments
+        for (let k = 0; k < n; k++) {
+          const mx = (P[k].x + P[k + 1].x) / 2;
+          const my = (P[k].y + P[k + 1].y) / 2;
+          const ry = (half(k) + half(k + 1)) / 2;
+          c.beginPath();
+          c.ellipse(mx, my, step * 0.66, ry, A[k], 0, Math.PI * 2);
+          c.fillStyle = rgbShade(base, k % 2 ? -12 : 0);
+          c.fill();
+          c.lineWidth = 1.4;
+          c.strokeStyle = outline;
+          c.stroke();
+          // glossy highlight on the outer (back) side
+          const ox = Math.sin(A[k]), oy = -Math.cos(A[k]);
+          c.beginPath();
+          c.ellipse(mx + ox * ry * 0.45, my + oy * ry * 0.45, step * 0.36, ry * 0.2, A[k], 0, Math.PI * 2);
+          c.fillStyle = "rgba(255,255,255,0.26)";
+          c.fill();
+        }
+
+        // head (local space: +x = face side, -y = heading, +y = toward body)
+        c.save();
+        c.translate(H.x, H.y);
+        c.rotate(rot);
+
+        // antennae
+        c.strokeStyle = rgbShade(base, -70);
+        c.lineWidth = 1.6;
+        [[4, -12, ant1], [1, -13, ant2]].forEach(([sx, sy, an]) => {
+          c.beginPath();
+          c.moveTo(sx, sy);
+          c.quadraticCurveTo(an.c[0], an.c[1], an.e[0], an.e[1]);
+          c.stroke();
+        });
+
+        // rostrum
+        c.beginPath();
+        c.moveTo(-4, -11);
+        c.lineTo(2, -28);
+        c.lineTo(7, -11);
+        c.closePath();
+        c.fillStyle = rgbShade(base, -22);
+        c.fill();
+        c.lineWidth = 1.3;
+        c.strokeStyle = outline;
+        c.stroke();
+
+        // head shell
+        c.beginPath();
+        c.ellipse(0, 0, 13, 14.5, 0, 0, Math.PI * 2);
+        c.fillStyle = rgbShade(base, 8);
+        c.fill();
+        c.lineWidth = 1.5;
+        c.stroke();
+        c.beginPath();
+        c.ellipse(-5, -8, 4.4, 2.3, -0.55, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255,255,255,0.3)";
+        c.fill();
+
+        // blush
+        if (mood === 0) {
+          c.beginPath();
+          c.arc(6.8, 3.6, 3.1, 0, Math.PI * 2);
+          c.fillStyle = "rgba(255,70,110,0.35)";
+          c.fill();
+        }
+
+        // eye
+        const ex = 5.5, ey = -3.5;
+        const er = mood === 3 ? 5.8 : 4.8;
+        c.beginPath();
+        c.arc(ex, ey, er, 0, Math.PI * 2);
+        c.fillStyle = "#fff";
+        c.fill();
+        c.lineWidth = 1.2;
+        c.strokeStyle = outline;
+        c.stroke();
+        const pr = mood === 3 ? 1.3 : 2.4;
+        const pxx = mood === 3 ? ex + 0.6 : ex + 1.6;
+        const pyy = mood === 3 ? ey : ey + (mood === 2 ? 1.5 : 0.9);
+        c.beginPath();
+        c.arc(pxx, pyy, pr, 0, Math.PI * 2);
+        c.fillStyle = ink;
+        c.fill();
+        if (mood < 3) {
+          c.beginPath();
+          c.arc(pxx + 0.9, pyy - 0.9, 0.8, 0, Math.PI * 2);
+          c.fillStyle = "#fff";
+          c.fill();
+        }
+        if (mood === 1) {
+          // sleepy half-lid
+          c.beginPath();
+          c.arc(ex, ey, er, Math.PI, Math.PI * 2);
+          c.closePath();
+          c.fillStyle = rgbShade(base, 8);
+          c.fill();
+          c.lineWidth = 1.2;
+          c.strokeStyle = outline;
+          c.stroke();
+        }
+        if (mood >= 2) {
+          // worried brow
+          c.beginPath();
+          c.lineWidth = 1.8;
+          c.strokeStyle = outline;
+          if (mood === 2) {
+            c.moveTo(0.5, -10.5);
+            c.lineTo(10.5, -8);
+          } else {
+            c.moveTo(-0.5, -12);
+            c.lineTo(10.5, -8.6);
+          }
+          c.stroke();
+        }
+
+        // mouth
+        c.lineWidth = 1.6;
+        c.strokeStyle = outline;
+        c.beginPath();
+        if (mood === 0) {
+          c.arc(8.2, 5.4, 3.2, Math.PI * 0.15, Math.PI * 0.85);
+          c.stroke();
+        } else if (mood === 1) {
+          c.moveTo(5.6, 7.6);
+          c.lineTo(10.6, 7.2);
+          c.stroke();
+        } else if (mood === 2) {
+          c.arc(8.2, 9.6, 3, Math.PI * 1.15, Math.PI * 1.85);
+          c.stroke();
+        } else {
+          c.ellipse(8.2, 8.2, 2.6, 3.5, 0, 0, Math.PI * 2);
+          c.fillStyle = "#5b1405";
+          c.fill();
+          c.stroke();
+        }
+        c.restore(); // head
+
+        // sweat drops
+        drops.forEach((d, i) => {
+          const ph = o.t !== undefined ? (t * 0.9 + i * 0.45) % 1 : 0;
+          const yy = d.y + ph * 7;
+          const r = d.r;
+          c.save();
+          c.globalAlpha = 1 - ph * 0.65;
+          c.beginPath();
+          c.moveTo(d.x, yy - r * 1.9);
+          c.bezierCurveTo(d.x + r * 0.2, yy - r * 0.9, d.x + r, yy - r * 0.3, d.x + r, yy + r * 0.4);
+          c.arc(d.x, yy + r * 0.4, r, 0, Math.PI, false);
+          c.bezierCurveTo(d.x - r, yy - r * 0.3, d.x - r * 0.2, yy - r * 0.9, d.x, yy - r * 1.9);
+          c.fillStyle = "#7dd3fc";
+          c.fill();
+          c.lineWidth = 1;
+          c.strokeStyle = "#0369a1";
+          c.stroke();
+          c.restore();
+        });
+
+        // "?" marks / sparkles (kept un-mirrored)
+        marks.forEach((m, i) => {
+          c.save();
+          c.translate(m.x, m.y);
+          c.scale(facing, 1);
+          if (m.spark) {
+            c.beginPath();
+            for (let j = 0; j < 8; j++) {
+              const rr = j % 2 ? m.size * 0.36 : m.size;
+              const ang = (j * Math.PI) / 4 - Math.PI / 2;
+              c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+            }
+            c.closePath();
+            c.fillStyle = "#fde047";
+            c.fill();
+            c.lineWidth = 0.9;
+            c.strokeStyle = outline;
+            c.stroke();
+          } else {
+            c.rotate(m.rot + (o.t !== undefined ? Math.sin(t * 3 + i) * 0.12 : 0));
+            c.font = `900 ${m.size}px -apple-system, "Segoe UI", sans-serif`;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.lineWidth = 3;
+            c.strokeStyle = outline;
+            c.strokeText("?", 0, 0);
+            c.fillStyle = "#fde047";
+            c.fillText("?", 0, 0);
+          }
+          c.restore();
+        });
+
+        c.restore();
+      }
+
+      function renderMascot(tSec) {
+        if (!state.lastMetrics) return;
+        mctx.clearRect(0, 0, mascotCanvas.width, mascotCanvas.height);
+        drawShrimpMascot(
+          mctx, 0, 0, mascotCanvas.width, mascotCanvas.height,
+          state.mascotScore == null ? state.lastMetrics.shrimpScore : state.mascotScore,
+          { facing: state.lastMetrics.facing, t: tSec, outline: "#8f2c10" }
+        );
+      }
+
+      // Soft breathing halo around draggable joints (overlay canvas => never baked into the exported card)
+      function drawHints(ts) {
+        if (hintCanvas.width !== poseCanvas.width || hintCanvas.height !== poseCanvas.height) {
+          hintCanvas.width = poseCanvas.width;
+          hintCanvas.height = poseCanvas.height;
+        }
+        hctx.clearRect(0, 0, hintCanvas.width, hintCanvas.height);
+        if (state.hintDone || state.dragging || !state.lastMetrics) return;
+        const keys = state.upperBody ? ["shoulder", "ear", "nose"] : ["hip", "shoulder", "ear", "nose"];
+        const sec = reduceMotion ? 0.4 : ts / 1000;
+        keys.forEach((k, i) => {
+          const pt = state.lastMetrics.px[k];
+          const breathe = (Math.sin(sec * 2.4 + i * 0.7) + 1) / 2;
+          const ripple = (sec * 0.75 + i * 0.18) % 1;
+          hctx.save();
+          hctx.shadowColor = "rgba(56,189,248,0.8)";
+          hctx.shadowBlur = 12;
+          hctx.beginPath();
+          hctx.arc(pt.x, pt.y, 17 + breathe * 4, 0, Math.PI * 2);
+          hctx.strokeStyle = `rgba(56,189,248,${0.35 + breathe * 0.35})`;
+          hctx.lineWidth = 2.5;
+          hctx.stroke();
+          if (!reduceMotion) {
+            hctx.beginPath();
+            hctx.arc(pt.x, pt.y, 16 + ripple * 22, 0, Math.PI * 2);
+            hctx.strokeStyle = `rgba(125,211,252,${0.5 * (1 - ripple)})`;
+            hctx.lineWidth = 2;
+            hctx.stroke();
+          }
+          hctx.restore();
+        });
+      }
+
+      function dismissHint() {
+        if (state.hintDone) return;
+        state.hintDone = true;
+        try { localStorage.setItem(HINT_KEY, "1"); } catch (e) {}
+        document.getElementById("dragHint").style.display = "none";
+        hctx.clearRect(0, 0, hintCanvas.width, hintCanvas.height);
+      }
+
+      let lastTick = 0;
+      function tick(ts) {
+        requestAnimationFrame(tick);
+        if (ts - lastTick < 33) return;
+        lastTick = ts;
+        if (state.lastMetrics) {
+          const target = state.lastMetrics.shrimpScore;
+          if (state.mascotScore == null || reduceMotion) {
+            state.mascotScore = target;
+          } else {
+            state.mascotScore += (target - state.mascotScore) * 0.22;
+            if (Math.abs(target - state.mascotScore) < 0.05) state.mascotScore = target;
+          }
+          renderMascot(reduceMotion ? 0 : ts / 1000);
+        }
+        drawHints(ts);
+      }
+
+      function drawScene(metrics) {
+        const w = poseCanvas.width;
+        const h = poseCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background rendering based on privacy mask
+        if (state.img && state.mask !== "skeleton") {
+          ctx.save();
+          if (state.mask === "blur") {
+            ctx.filter = "blur(22px) brightness(0.65)";
+          }
+          ctx.drawImage(state.img, 0, 0, w, h);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#080d18";
+          ctx.fillRect(0, 0, w, h);
+          // Subtle ergonomic grid
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 32) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 0; y < h; y += 32) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+          // Subtle desk silhouette when no photo is loaded
+          if (!state.img) {
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+            ctx.lineWidth = 3;
+            const deskX = metrics.facing === 1 ? w * 0.68 : w * 0.14;
+            ctx.beginPath();
+            ctx.moveTo(deskX, h * 0.56);
+            ctx.lineTo(deskX + w * 0.18, h * 0.56);
+            ctx.moveTo(deskX + w * 0.09, h * 0.56);
+            ctx.lineTo(deskX + w * 0.09, h * 0.86);
+            ctx.stroke();
+          }
+        }
+
+        // Draw Opponent PK curve if active
+        if (state.pkOpponent && state.pkOpponent.joints) {
+          const oj = state.pkOpponent.joints;
+          const op = {
+            nose: { x: oj.nose.x * w, y: oj.nose.y * h },
+            ear: { x: oj.ear.x * w, y: oj.ear.y * h },
+            shoulder: { x: oj.shoulder.x * w, y: oj.shoulder.y * h },
+            hip: { x: oj.hip.x * w, y: oj.hip.y * h }
+          };
+          drawSpineCurve(op, "rgba(56, 189, 248, 0.75)", true);
+        }
+
+        // Plumb line from hip/shoulder
+        const { nose, ear, shoulder, hip } = metrics.px;
+        const upper = metrics.upperBody;
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(shoulder.x, (upper ? shoulder.y + 70 : hip.y) + 15);
+        ctx.lineTo(shoulder.x, ear.y - 30);
+        ctx.stroke();
+        ctx.restore();
+
+        // Main spine & neck curve
+        const strokeColor =
+          metrics.shrimpScore < 35 ? "#10b981" :
+          metrics.shrimpScore < 70 ? "#f59e0b" : "#ff5722";
+        drawSpineCurve({ nose, ear, shoulder, hip, noHip: upper }, strokeColor, false);
+
+        // Draw draggable joint handles
+        const t = I18N[state.lang];
+        const jointOrder = upper ? ["shoulder", "ear", "nose"] : ["hip", "shoulder", "ear", "nose"];
+        jointOrder.forEach((key) => {
+          const pt = metrics.px[key];
+          const isActive = state.dragging === key;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, isActive ? 14 : 10, 0, Math.PI * 2);
+          ctx.fillStyle = isActive ? "#fff" : "#0b0f19";
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = key === "nose" || key === "ear" ? "#ff6b35" : "#10b981";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+
+          // Label pill
+          const label = t.joints[key];
+          ctx.font = "bold 12px -apple-system, sans-serif";
+          const tw = ctx.measureText(label).width;
+          const lx = pt.x + (metrics.facing === 1 ? -tw - 22 : 16);
+          const ly = pt.y - 10;
+          ctx.fillStyle = "rgba(11, 15, 25, 0.82)";
+          roundRect(ctx, lx, ly, tw + 12, 20, 6);
+          ctx.fill();
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillText(label, lx + 6, ly + 14);
+          ctx.restore();
+        });
+
+        // Offset touch loupe magnifier when dragging on mobile
+        if (state.dragging && state.pointerPos) {
+          const pt = metrics.px[state.dragging];
+          const loupeR = 46;
+          const lx = clamp(pt.x, loupeR + 10, w - loupeR - 10);
+          const ly = pt.y > 130 ? pt.y - 88 : pt.y + 88;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = "#0b0f19";
+          ctx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+          ctx.drawImage(
+            poseCanvas,
+            pt.x - loupeR / 2,
+            pt.y - loupeR / 2,
+            loupeR,
+            loupeR,
+            lx - loupeR,
+            ly - loupeR,
+            loupeR * 2,
+            loupeR * 2
+          );
+          ctx.strokeStyle = "#ff6b35";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(lx, ly, loupeR - 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          // Crosshair
+          ctx.strokeStyle = "rgba(255,255,255,0.8)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lx - 10, ly);
+          ctx.lineTo(lx + 10, ly);
+          ctx.moveTo(lx, ly - 10);
+          ctx.lineTo(lx, ly + 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawSpineCurve(pts, color, dashed) {
+        ctx.save();
+        if (dashed) ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 4 : 6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (!dashed) {
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 14;
+        }
+        ctx.beginPath();
+        if (pts.noHip) {
+          ctx.moveTo(pts.shoulder.x, pts.shoulder.y);
+        } else {
+          ctx.moveTo(pts.hip.x, pts.hip.y);
+          const ctrlX = pts.shoulder.x - (pts.ear.x - pts.shoulder.x) * 0.25;
+          const ctrlY = (pts.hip.y + pts.shoulder.y) * 0.5;
+          ctx.quadraticCurveTo(ctrlX, ctrlY, pts.shoulder.x, pts.shoulder.y);
+        }
+        ctx.lineTo(pts.ear.x, pts.ear.y);
+        ctx.lineTo(pts.nose.x, pts.nose.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function getRoast(t, m) {
+        const list = t.roasts[m.tierIdx];
+        return list[state.roastIdx % list.length];
+      }
+
+      function renderExportCard(metrics) {
+        const t = I18N[state.lang];
+        const W = exportCanvas.width;
+        const H = exportCanvas.height;
+        const isReceipt = state.theme === "receipt";
+
+        ectx.clearRect(0, 0, W, H);
+
+        if (isReceipt) {
+          ectx.fillStyle = "#f8f6f0";
+          ectx.fillRect(0, 0, W, H);
+          // Zigzag top/bottom edge
+          ectx.fillStyle = "#0b0f19";
+          for (let x = 0; x < W; x += 24) {
+            ectx.beginPath();
+            ectx.moveTo(x, 0);
+            ectx.lineTo(x + 12, 12);
+            ectx.lineTo(x + 24, 0);
+            ectx.fill();
+            ectx.beginPath();
+            ectx.moveTo(x, H);
+            ectx.lineTo(x + 12, H - 12);
+            ectx.lineTo(x + 24, H);
+            ectx.fill();
+          }
+        } else {
+          const grad = ectx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, "#0b0f19");
+          grad.addColorStop(1, "#161f33");
+          ectx.fillStyle = grad;
+          ectx.fillRect(0, 0, W, H);
+          ectx.strokeStyle = "#2a3858";
+          ectx.lineWidth = 4;
+          ectx.strokeRect(14, 14, W - 28, H - 28);
+        }
+
+        const fg = isReceipt ? "#111827" : "#f8fafc";
+        const subFg = isReceipt ? "#4b5563" : "#94a3b8";
+        const accent = isReceipt ? "#ea580c" : "#ff6b35";
+
+        // Header
+        ectx.fillStyle = fg;
+        ectx.font = "900 34px -apple-system, sans-serif";
+        ectx.fillText("🦐 SHRIMPCHECK RECEIPT", 44, 74);
+
+        ectx.fillStyle = subFg;
+        ectx.font = "600 18px monospace";
+        const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+        const modeStr = metrics.upperBody ? `  |  ${t.btnUpper}` : "";
+        ectx.fillText(`DATE: ${nowStr}  |  100% LOCAL${modeStr}`, 44, 106);
+
+        // Dashed divider
+        ectx.save();
+        ectx.setLineDash([8, 8]);
+        ectx.strokeStyle = subFg;
+        ectx.lineWidth = 2;
+        ectx.beginPath();
+        ectx.moveTo(44, 128);
+        ectx.lineTo(W - 44, 128);
+        ectx.stroke();
+        ectx.restore();
+
+        // Embedded mini posture canvas snapshot
+        const snapX = 44;
+        const snapY = 148;
+        const snapW = W - 88;
+        const snapH = 340;
+        ectx.save();
+        roundRect(ectx, snapX, snapY, snapW, snapH, 16);
+        ectx.clip();
+        ectx.drawImage(poseCanvas, snapX, snapY, snapW, snapH);
+        ectx.restore();
+        ectx.strokeStyle = isReceipt ? "#d1d5db" : "#334155";
+        ectx.lineWidth = 2;
+        roundRect(ectx, snapX, snapY, snapW, snapH, 16);
+        ectx.stroke();
+
+        // Big Shrimp Score
+        ectx.fillStyle = subFg;
+        ectx.font = "800 18px -apple-system, sans-serif";
+        ectx.fillText(t.scoreLabel, 44, 535);
+
+        ectx.fillStyle = accent;
+        ectx.font = "900 84px -apple-system, sans-serif";
+        ectx.fillText(`${metrics.shrimpScore}%`, 44, 616);
+
+        // Tier pill (below the score)
+        const tierText = t.tiers[metrics.tierIdx];
+        ectx.font = "800 24px -apple-system, sans-serif";
+        const tierW = Math.min(ectx.measureText(tierText).width + 32, 400);
+        ectx.fillStyle = isReceipt ? "rgba(234, 88, 12, 0.14)" : "rgba(255, 107, 53, 0.2)";
+        roundRect(ectx, 44, 640, tierW, 48, 12);
+        ectx.fill();
+        ectx.fillStyle = accent;
+        ectx.fillText(tierText, 44 + 16, 673);
+
+        // Dynamic shrimp mascot panel (curl follows the score)
+        const mpW = 206, mpH = 200, mpX = W - 44 - mpW, mpY = 506;
+        if (isReceipt) {
+          ectx.fillStyle = "rgba(234, 88, 12, 0.07)";
+        } else {
+          const rg = ectx.createRadialGradient(mpX + mpW / 2, mpY + mpH * 0.75, 10, mpX + mpW / 2, mpY + mpH * 0.75, mpW * 0.8);
+          rg.addColorStop(0, "rgba(255, 107, 53, 0.28)");
+          rg.addColorStop(1, "rgba(56, 189, 248, 0.04)");
+          ectx.fillStyle = rg;
+        }
+        roundRect(ectx, mpX, mpY, mpW, mpH, 18);
+        ectx.fill();
+        ectx.strokeStyle = isReceipt ? "#e5e7eb" : "#2a3858";
+        ectx.lineWidth = 2;
+        ectx.stroke();
+        drawShrimpMascot(ectx, mpX + 8, mpY + 8, mpW - 16, mpH - 16, metrics.shrimpScore, {
+          facing: metrics.facing,
+          outline: isReceipt ? "#9a3412" : "#7c2410"
+        });
+
+        // 3 Metrics Row
+        const rows = [
+          [t.mNeck, `${metrics.neckAngle}°`],
+          [t.mCurve, metrics.upperBody ? "—" : `${metrics.cCurveAngle}°`],
+          [t.mLoad, `${metrics.effectiveHeadLbs} lbs (${metrics.effectiveHeadKg} kg)`]
+        ];
+        let ry = 752;
+        ectx.font = "700 21px monospace";
+        rows.forEach(([k, v]) => {
+          ectx.fillStyle = subFg;
+          ectx.fillText(k, 44, ry);
+          ectx.fillStyle = fg;
+          const vw = ectx.measureText(v).width;
+          ectx.fillText(v, W - 44 - vw, ry);
+          ry += 36;
+        });
+
+        // Divider
+        ectx.save();
+        ectx.setLineDash([8, 8]);
+        ectx.strokeStyle = subFg;
+        ectx.beginPath();
+        ectx.moveTo(44, 852);
+        ectx.lineTo(W - 44, 852);
+        ectx.stroke();
+        ectx.restore();
+
+        // Roast quote wrapped
+        ectx.fillStyle = fg;
+        ectx.font = "700 22px -apple-system, sans-serif";
+        wrapCanvasText(ectx, `“${getRoast(t, metrics)}”`, 44, 896, W - 88, 31);
+
+        // Footer watermark + repo short link
+        ectx.fillStyle = subFg;
+        ectx.font = "600 17px monospace";
+        ectx.fillText("SHRIMPCHECK · ZERO PHOTO UPLOADS · PRIVACY-FIRST", 44, 1056);
+        ectx.fillStyle = accent;
+        ectx.font = "700 18px monospace";
+        ectx.fillText(`⭐ ${REPO_SHORT}`, 44, 1086);
+
+        const dataUrl = exportCanvas.toDataURL("image/png");
+        shareImg.src = dataUrl;
+        modalImg.src = dataUrl;
+      }
+
+      // Word-aware wrapping for spaced scripts, per-character for CJK
+      function wrapCanvasText(c, text, x, y, maxWidth, lineHeight) {
+        const tokens =
+          text.match(
+            /[\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]|[^\s\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]+\s*|\s+/g
+          ) || [text];
+        let line = "";
+        let curY = y;
+        for (let i = 0; i < tokens.length; i++) {
+          const testLine = line + tokens[i];
+          if (c.measureText(testLine.trimEnd()).width > maxWidth && line) {
+            c.fillText(line.trimEnd(), x, curY);
+            line = tokens[i].trimStart();
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        c.fillText(line.trimEnd(), x, curY);
+      }
+
+      let exportTimer = null;
+      function updateAll(skipExport) {
+        const t = I18N[state.lang];
+        const m = computeMetrics();
+        state.lastMetrics = m;
+        if (state.mascotScore == null) state.mascotScore = m.shrimpScore;
+
+        document.getElementById("scoreVal").textContent = m.shrimpScore;
+        document.getElementById("tierBadge").textContent = t.tiers[m.tierIdx];
+        document.getElementById("progressFill").style.width = `${m.shrimpScore}%`;
+        document.getElementById("neckVal").textContent = `${m.neckAngle}°`;
+        document.getElementById("curveVal").textContent = m.upperBody ? "—" : `${m.cCurveAngle}°`;
+        document.getElementById("loadVal").textContent = `${m.effectiveHeadLbs} lbs`;
+
+        document.getElementById("roastQuote").textContent = `“${getRoast(t, m)}”`;
+        document.getElementById("roastFix").textContent = t.fixes[m.fixIdx];
+
+        // Upper-body mode UI
+        const modeBadge = document.getElementById("modeBadge");
+        modeBadge.style.display = m.upperBody ? "" : "none";
+        modeBadge.textContent = `🪑 ${t.btnUpper}`;
+        document.getElementById("btnUpper").classList.toggle("toggle-on", m.upperBody);
+        const upperTip = document.getElementById("upperTip");
+        if (m.upperBody && state.upperAuto) {
+          upperTip.style.display = "block";
+          upperTip.textContent = t.upperTip;
+        } else {
+          upperTip.style.display = "none";
+        }
+        document.getElementById("dragHint").style.display = state.hintDone ? "none" : "block";
+
+        const angleBadge = document.getElementById("angleBadge");
+        if (state.obliqueDeg > 10) {
+          angleBadge.textContent = `📐 ${state.obliqueDeg}° ${t.obliqueTag}`;
+          angleBadge.classList.add("warn");
+        } else {
+          angleBadge.textContent = `📐 ${t.sideTag}`;
+          angleBadge.classList.remove("warn");
+        }
+        document.getElementById("facingBadge").textContent = m.facing === 1 ? t.facingR : t.facingL;
+
+        const pkBanner = document.getElementById("pkBanner");
+        if (state.pkOpponent) {
+          pkBanner.style.display = "block";
+          const tpl = m.shrimpScore >= state.pkOpponent.score ? t.pkWin : t.pkLose;
+          pkBanner.textContent = tpl
+            .replace("{me}", m.shrimpScore)
+            .replace("{op}", state.pkOpponent.score);
+        } else {
+          pkBanner.style.display = "none";
+        }
+
+        drawScene(m);
+        renderMascot(0);
+        // While dragging, debounce the (expensive) PNG export; always flush when idle.
+        clearTimeout(exportTimer);
+        if (skipExport) {
+          exportTimer = setTimeout(() => {
+            if (!state.dragging) renderExportCard(computeMetrics());
+          }, 180);
+        } else {
+          renderExportCard(m);
+        }
+      }
+
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const t = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (t[key]) el.textContent = t[key];
+        });
+        if (state.mpReady) {
+          document.getElementById("engineText").textContent = t.engineAi;
+        }
+        updateAll();
+      }
+
+      // Pointer drag & 2-tap calibration on poseCanvas
+      function getCanvasCoords(e) {
+        const rect = poseCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const nx = clamp((clientX - rect.left) / rect.width, 0.03, 0.97);
+        const ny = clamp((clientY - rect.top) / rect.height, 0.03, 0.97);
+        return { nx, ny, px: nx * poseCanvas.width, py: ny * poseCanvas.height };
+      }
+
+      function onPointerDown(e) {
+        e.preventDefault();
+        const pos = getCanvasCoords(e);
+        const t = I18N[state.lang];
+
+        // 2-Tap Calibration flow
+        if (state.calibStep === 1) {
+          state.joints.ear = { x: pos.nx, y: pos.ny };
+          const facing = state.joints.nose.x >= pos.nx ? 1 : -1;
+          state.joints.nose = {
+            x: clamp(pos.nx + facing * 0.07, 0.04, 0.96),
+            y: clamp(pos.ny + 0.03, 0.04, 0.96)
+          };
+          state.calibStep = 2;
+          const tip = document.getElementById("calibTip");
+          tip.style.display = "block";
+          tip.textContent = t.calibStep2;
+          updateAll();
+          return;
+        }
+        if (state.calibStep === 2) {
+          state.joints.shoulder = { x: pos.nx, y: pos.ny };
+          state.joints.hip = {
+            x: clamp(pos.nx, 0.05, 0.95),
+            y: clamp(pos.ny + 0.34, 0.05, 0.95)
+          };
+          state.calibStep = 0;
+          // Two-point calibration only knows ear + shoulder -> honest upper-body scoring
+          state.upperBody = true;
+          state.upperAuto = false;
+          document.getElementById("calibTip").style.display = "none";
+          showToast(t.calibDone);
+          updateAll();
+          return;
+        }
+
+        // Hit-test nearest joint (42px touch radius)
+        let bestKey = null;
+        let bestDist = 42;
+        Object.keys(state.joints).forEach((k) => {
+          if (k === "hip" && state.upperBody) return;
+          const jx = state.joints[k].x * poseCanvas.width;
+          const jy = state.joints[k].y * poseCanvas.height;
+          const d = Math.hypot(pos.px - jx, pos.py - jy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestKey = k;
+          }
+        });
+        if (bestKey) {
+          state.dragging = bestKey;
+          state.pointerPos = pos;
+          dismissHint();
+          haptic();
+          updateAll();
+        }
+      }
+
+      function alignFlags(m) {
+        return {
+          head: Math.abs(m.px.ear.x - m.px.shoulder.x) < 7,
+          torso: !m.upperBody && Math.abs(m.px.shoulder.x - m.px.hip.x) < 7
+        };
+      }
+
+      function onPointerMove(e) {
+        if (!state.dragging) return;
+        e.preventDefault();
+        const pos = getCanvasCoords(e);
+        const before = state.lastMetrics;
+        state.joints[state.dragging] = { x: pos.nx, y: pos.ny };
+        state.pointerPos = pos;
+        updateAll(true);
+        const after = state.lastMetrics;
+        if (before && after) {
+          const b = alignFlags(before);
+          const a = alignFlags(after);
+          const crossedAlert = before.shrimpScore <= 80 && after.shrimpScore > 80;
+          if (crossedAlert || (!b.head && a.head) || (!b.torso && a.torso)) haptic();
+        }
+      }
+
+      function onPointerUp() {
+        if (state.dragging) {
+          state.dragging = null;
+          state.pointerPos = null;
+          updateAll();
+        }
+      }
+
+      poseCanvas.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+      poseCanvas.addEventListener("touchstart", onPointerDown, { passive: false });
+      poseCanvas.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+
+      // Image upload handler (EXIF-safe via createImageBitmap when available)
+      async function handleImageFile(file) {
+        if (!file) return;
+        try {
+          let source = null;
+          if (window.createImageBitmap) {
+            source = await createImageBitmap(file);
+          } else {
+            source = await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = reject;
+              img.src = URL.createObjectURL(file);
+            });
+          }
+          state.img = source;
+          // Fit canvas aspect ratio cleanly
+          const ratio = source.height / source.width;
+          poseCanvas.width = 640;
+          poseCanvas.height = Math.round(clamp(640 * ratio, 360, 820));
+
+          // Automatically switch to Original so user sees photo + aligned joints immediately
+          state.mask = "original";
+          state.upperBody = false;
+          state.upperAuto = false;
+          state.roastIdx = Math.floor(Math.random() * 5);
+          document.querySelectorAll("#maskGroup .seg-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.mask === "original");
+          });
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+
+          updateAll();
+          if (state.mpReady) {
+            runAiDetection();
+          }
+        } catch (err) {}
+      }
+
+      document.getElementById("btnCamera").addEventListener("click", () => {
+        document.getElementById("cameraInput").click();
+      });
+      document.getElementById("btnUpload").addEventListener("click", () => {
+        document.getElementById("fileInput").click();
+      });
+      document.getElementById("cameraInput").addEventListener("change", (e) => {
+        handleImageFile(e.target.files[0]);
+      });
+      document.getElementById("fileInput").addEventListener("change", (e) => {
+        handleImageFile(e.target.files[0]);
+      });
+
+      // 5s Self-Timer countdown -> opens camera
+      document.getElementById("btnTimer").addEventListener("click", () => {
+        const overlay = document.getElementById("countdownOverlay");
+        let sec = 5;
+        overlay.textContent = sec;
+        overlay.style.display = "flex";
+        const iv = setInterval(() => {
+          sec--;
+          if (sec > 0) {
+            overlay.textContent = sec;
+          } else {
+            clearInterval(iv);
+            overlay.style.display = "none";
+            document.getElementById("cameraInput").click();
+          }
+        }, 1000);
+      });
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = PRESETS[btn.dataset.preset];
+          state.img = null;
+          poseCanvas.width = 640;
+          poseCanvas.height = 480;
+          state.obliqueDeg = p.oblique;
+          state.upperBody = false;
+          state.upperAuto = false;
+          state.roastIdx = Math.floor(Math.random() * 5);
+          state.joints = JSON.parse(JSON.stringify(p.joints));
+          updateAll();
+        });
+      });
+
+      // Privacy mask
+      document.querySelectorAll("#maskGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#maskGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mask = btn.dataset.mask;
+          updateAll();
+        });
+      });
+
+      // Card theme
+      document.querySelectorAll("#themeGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.theme = btn.dataset.theme;
+          updateAll();
+        });
+      });
+
+      // Language bar
+      document.querySelectorAll("#langBar .lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#langBar .lang-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyLanguage(btn.dataset.lang);
+        });
+      });
+
+      // Calibration, Flip, Re-run AI
+      document.getElementById("btnCalib").addEventListener("click", () => {
+        state.calibStep = 1;
+        const tip = document.getElementById("calibTip");
+        tip.style.display = "block";
+        tip.textContent = I18N[state.lang].calibStep1;
+      });
+
+      document.getElementById("btnFlip").addEventListener("click", () => {
+        Object.keys(state.joints).forEach((k) => {
+          state.joints[k].x = +(1 - state.joints[k].x).toFixed(3);
+        });
+        updateAll();
+      });
+
+      document.getElementById("btnRerun").addEventListener("click", () => {
+        if (state.img && state.mpReady) {
+          runAiDetection();
+        } else {
+          state.calibStep = 1;
+          const tip = document.getElementById("calibTip");
+          tip.style.display = "block";
+          tip.textContent = I18N[state.lang].calibStep1;
+        }
+      });
+
+      // Upper-body mode toggle (desk hides the hips)
+      document.getElementById("btnUpper").addEventListener("click", () => {
+        state.upperBody = !state.upperBody;
+        state.upperAuto = false;
+        showToast(I18N[state.lang][state.upperBody ? "upperOn" : "fullOn"]);
+        updateAll();
+      });
+
+      // "Roast me again": random different line of the current tier
+      document.getElementById("btnReroll").addEventListener("click", () => {
+        const m = state.lastMetrics || computeMetrics();
+        const len = I18N[state.lang].roasts[m.tierIdx].length;
+        const cur = state.roastIdx % len;
+        state.roastIdx = (cur + 1 + Math.floor(Math.random() * (len - 1))) % len;
+        const btn = document.getElementById("btnReroll");
+        btn.classList.remove("rolling");
+        void btn.offsetWidth;
+        btn.classList.add("rolling");
+        const q = document.getElementById("roastQuote");
+        q.classList.remove("swap");
+        void q.offsetWidth;
+        q.classList.add("swap");
+        updateAll();
+      });
+
+      // Serverless PK Challenge
+      document.getElementById("btnSimPk").addEventListener("click", () => {
+        state.pkOpponent = {
+          score: 84,
+          joints: PRESETS.shrimp.joints
+        };
+        updateAll();
+      });
+
+      document.getElementById("btnCopyPk").addEventListener("click", async () => {
+        const m = computeMetrics();
+        const payload = btoa(JSON.stringify({ score: m.shrimpScore, joints: state.joints }));
+        const url = `${window.location.origin}${window.location.pathname}?pk=${encodeURIComponent(payload)}`;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch (e) {}
+        showToast(I18N[state.lang].copiedPk);
+      });
+
+      // Save / Clean Shot / Copy Image / Copy Report
+      const saveModal = document.getElementById("saveModal");
+      document.getElementById("btnSaveCard").addEventListener("click", () => {
+        // Trigger standard desktop download if supported
+        try {
+          exportCanvas.toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `shrimpcheck-${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          }, "image/png");
+        } catch (e) {}
+        saveModal.classList.remove("clean-mode");
+        saveModal.classList.add("open");
+      });
+
+      document.getElementById("btnNativeShare").addEventListener("click", async () => {
+        try {
+          exportCanvas.toBlob(async (blob) => {
+            if (!blob) return;
+            const file = new File([blob], "shrimpcheck.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: "ShrimpCheck Posture Report"
+              });
+            }
+          }, "image/png");
+        } catch (e) {}
+      });
+
+      document.getElementById("btnToggleClean").addEventListener("click", (e) => {
+        e.stopPropagation();
+        saveModal.classList.add("clean-mode");
+      });
+
+      saveModal.addEventListener("click", (e) => {
+        if (saveModal.classList.contains("clean-mode")) {
+          saveModal.classList.remove("clean-mode");
+        } else if (e.target === saveModal) {
+          saveModal.classList.remove("open");
+        }
+      });
+
+      document.getElementById("btnCloseModal").addEventListener("click", (e) => {
+        e.stopPropagation();
+        saveModal.classList.remove("open");
+      });
+
+      document.getElementById("btnCopyImg").addEventListener("click", async () => {
+        try {
+          exportCanvas.toBlob(async (blob) => {
+            if (!blob || !navigator.clipboard || !window.ClipboardItem) {
+              showToast(I18N[state.lang].copyImgFail);
+              return;
+            }
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            showToast(I18N[state.lang].copiedImg);
+          }, "image/png");
+        } catch (e) {
+          showToast(I18N[state.lang].copyImgFail);
+        }
+      });
+
+      document.getElementById("btnCopySlack").addEventListener("click", async () => {
+        const m = computeMetrics();
+        const t = I18N[state.lang];
+        const bars = Math.round(m.shrimpScore / 10);
+        const barStr = "🟧".repeat(bars) + "⬜".repeat(10 - bars);
+        const text =
+          `🦐 POSTURE CHECK: ${m.shrimpScore}% SHRIMP (${t.tiers[m.tierIdx]})\n` +
+          `${barStr}\n` +
+          `📐 ${t.mNeck}: ${m.neckAngle}° | ${t.mLoad}: ${m.effectiveHeadLbs} lbs (${m.effectiveHeadKg} kg)\n` +
+          `💬 "${getRoast(t, m)}"\n` +
+          `🔒 100% Browser-Local · Zero Photo Uploads\n` +
+          `⭐ ${REPO_URL}`;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {}
+        showToast(t.copiedSlack);
+      });
+
+      // Boot immediately
+      updateAll();
+      initMediaPipeBackground();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
