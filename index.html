@@ -40,51 +40,57 @@
       line-height: 1.45;
     }
     body {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 861px) {
+      body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-bottom: 0;
+      }
     }
     .container {
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 12px 12px 24px;
+      padding: 10px 14px;
     }
     header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 7px 12px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
     }
     .brand {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #ff6b35, #f43f5e);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
+      font-size: 18px;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(255, 107, 53, 0.35);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.35);
     }
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.02em;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
     }
     .header-right {
       display: flex;
@@ -190,26 +196,23 @@
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 14px;
-      align-items: start;
-    }
-    @media (max-width: 860px) {
-      .main-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      gap: 12px;
+      align-items: stretch;
     }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 12px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
     }
     .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .btn {
       display: inline-flex;
@@ -246,55 +249,39 @@
       font-size: 12px;
       border-radius: 9px;
     }
-    .presets-grid {
+    .presets-strip {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
     }
     .preset-btn {
-      text-align: left;
-      padding: 9px 11px;
-      border-radius: 11px;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .preset-btn.active {
       border-color: var(--accent);
       background: var(--accent-soft);
-    }
-    .preset-title {
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .preset-desc {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .mask-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding: 7px 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-    }
-    .mask-label {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
+      color: #ffedd5;
     }
     .seg-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 3px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
     .seg-btn {
       border: 1px solid transparent;
@@ -302,8 +289,8 @@
       color: var(--muted);
       font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       cursor: pointer;
     }
     .seg-btn.active {
@@ -314,15 +301,27 @@
     .canvas-wrap {
       position: relative;
       width: 100%;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       background: #070b14;
       border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+    }
+    .canvas-stage {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+      max-height: 100%;
     }
     #poseCanvas {
       display: block;
-      width: 100%;
+      width: auto;
       height: auto;
+      max-width: 100%;
+      max-height: min(410px, calc(100dvh - 230px));
       touch-action: none;
       cursor: grab;
     }
@@ -331,14 +330,15 @@
     }
     .angle-banner {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 8px;
+      left: 8px;
+      right: 8px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 6px;
       pointer-events: none;
+      z-index: 6;
     }
     .pill-tag {
       background: rgba(11, 15, 25, 0.84);
@@ -354,11 +354,23 @@
       border-color: rgba(245, 158, 11, 0.5);
       color: #fcd34d;
     }
-    .calib-bar {
+    .tool-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tool-btns {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 9px;
+      flex: 1 1 auto;
+    }
+    .btn-icon {
+      flex: 0 0 auto;
+      padding: 6px 10px;
     }
     .calib-tip {
       width: 100%;
@@ -376,15 +388,15 @@
       align-items: center;
       justify-content: flex-start;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .mascot-canvas {
       display: block;
       flex: 0 0 auto;
-      width: 104px;
+      width: 96px;
       height: auto;
       aspect-ratio: 260 / 300;
-      border-radius: 16px;
+      border-radius: 14px;
       background: radial-gradient(circle at 50% 78%, rgba(255, 107, 53, 0.22), rgba(56, 189, 248, 0.05) 70%);
       border: 1px solid var(--border);
     }
@@ -468,23 +480,19 @@
       background: linear-gradient(135deg, rgba(255, 107, 53, 0.12), rgba(244, 63, 94, 0.08));
       border: 1px solid rgba(255, 107, 53, 0.3);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       margin-bottom: 10px;
     }
     .roast-quote {
       font-size: 13.5px;
       font-weight: 700;
       color: #ffedd5;
-      margin-bottom: 5px;
-    }
-    .roast-fix {
-      font-size: 12px;
-      color: #cbd5e1;
+      margin-bottom: 0;
     }
     .roast-actions {
       display: flex;
       justify-content: flex-end;
-      margin-top: 9px;
+      margin-top: 8px;
     }
     .btn-dice {
       flex: 0 1 auto;
@@ -512,11 +520,28 @@
       pointer-events: none;
       z-index: 5;
     }
-    .drag-hint {
-      font-size: 11.5px;
-      color: #7dd3fc;
-      margin-top: 8px;
-      display: none;
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .container { padding: 8px 10px; }
+      .card { padding: 10px; }
+      #poseCanvas { max-height: 245px; }
+      .mascot-canvas { width: 84px; }
+      .score-num { font-size: 38px; }
+    }
+    @media (max-width: 480px) {
+      .preset-btn { font-size: 10.5px; padding: 6px 3px; }
+    }
+    @media (max-width: 400px) {
+      .status-pill { white-space: normal; }
+    }
+    .modal-theme-bar {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 2px;
     }
     .upper-tip {
       width: 100%;
@@ -534,47 +559,15 @@
       border-color: rgba(56, 189, 248, 0.5);
       color: #7dd3fc;
     }
-    @media (max-width: 400px) {
-      .status-pill { white-space: normal; }
-      .mascot-canvas { width: 92px; }
-      .score-num { font-size: 40px; }
-    }
     .pk-banner {
       display: none;
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 11px;
       padding: 9px 11px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 12px;
       color: #bae6fd;
-    }
-    .card-preview-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card-img-wrap {
-      width: 100%;
-      background: #070b14;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #shareImg {
-      display: block;
-      width: 100%;
-      max-width: 380px;
-      height: auto;
-      border-radius: 10px;
-      -webkit-touch-callout: default;
-      user-select: auto;
     }
     .toast {
       position: fixed;
@@ -617,7 +610,7 @@
     }
     .modal-img {
       max-width: 92vw;
-      max-height: 78vh;
+      max-height: 70vh;
       width: auto;
       height: auto;
       border-radius: 12px;
@@ -645,18 +638,6 @@
     .modal-backdrop.clean-mode .modal-img {
       max-height: 92vh;
     }
-    .countdown-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(7, 11, 20, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 72px;
-      font-weight: 900;
-      color: #ff6b35;
-      z-index: 20;
-    }
   </style>
 </head>
 <body>
@@ -666,16 +647,13 @@
     <header>
       <div class="brand">
         <div class="logo">🦐</div>
-        <div>
-          <div class="brand-title">ShrimpCheck</div>
-          <div class="brand-sub" data-i18n="subtitle">100% 本地隐私 · 职场虾米坐姿检测</div>
+        <div class="brand-title">ShrimpCheck</div>
+        <div class="status-pill" id="engineStatus">
+          <span class="status-dot"></span>
+          <span id="engineText" data-i18n="engineShort">100% 本地</span>
         </div>
       </div>
       <div class="header-right">
-        <div class="status-pill" id="engineStatus">
-          <span class="status-dot"></span>
-          <span id="engineText" data-i18n="engineReady">本地引擎就绪 · 零上传</span>
-        </div>
         <div class="lang-bar" id="langBar">
           <button class="lang-btn active" data-lang="zh">中文</button>
           <button class="lang-btn" data-lang="en">EN</button>
@@ -693,135 +671,94 @@
 
     <div class="main-grid">
       <!-- Left Column: Capture & Interactive Skeleton -->
-      <div>
-        <div class="card">
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btnCamera">📷 <span data-i18n="btnCamera">同事抓拍</span></button>
-            <button class="btn" id="btnUpload">🖼️ <span data-i18n="btnUpload">相册选图</span></button>
-            <button class="btn" id="btnTimer">⏱️ <span data-i18n="btnTimer">5秒自拍</span></button>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-cyan btn-sm" id="btnSimPk">⚔️ <span data-i18n="btnSimPk">模拟同事 PK</span></button>
-            <button class="btn btn-sm" id="btnCopyPk">🔗 <span data-i18n="btnCopyPk">复制 PK 链接</span></button>
-          </div>
+      <div class="card left-card">
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnCamera">📷 <span data-i18n="btnCamera">拍照</span></button>
+          <button class="btn" id="btnUpload">🖼️ <span data-i18n="btnUpload">相册</span></button>
+        </div>
 
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-          <input type="file" id="fileInput" accept="image/*" hidden />
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+        <input type="file" id="fileInput" accept="image/*" hidden />
 
-          <div class="presets-grid" id="presetsGrid">
-            <button class="preset-btn" data-preset="meerkat">
-              <div class="preset-title" data-i18n="p1Title">🦦 狐獴挺拔</div>
-              <div class="preset-desc" data-i18n="p1Desc">~12% 标准健康坐姿</div>
-            </button>
-            <button class="preset-btn" data-preset="casual">
-              <div class="preset-title" data-i18n="p2Title">🐢 轻度乌龟颈</div>
-              <div class="preset-desc" data-i18n="p2Desc">~42% 微微前倾</div>
-            </button>
-            <button class="preset-btn active" data-preset="laptop">
-              <div class="preset-title" data-i18n="p3Title">💻 45° 笔记本低头</div>
-              <div class="preset-desc" data-i18n="p3Desc">~76% 斜侧面 3D 纠正</div>
-            </button>
-            <button class="preset-btn" data-preset="shrimp">
-              <div class="preset-title" data-i18n="p4Title">🦐 90° 完全虾米</div>
-              <div class="preset-desc" data-i18n="p4Desc">~92% C 型脊柱虾皇</div>
-            </button>
+        <div class="presets-strip" id="presetsGrid">
+          <button class="preset-btn" data-preset="meerkat" data-i18n="p1Short">🦦 挺拔</button>
+          <button class="preset-btn" data-preset="casual" data-i18n="p2Short">🐢 微弯</button>
+          <button class="preset-btn active" data-preset="laptop" data-i18n="p3Short">💻 45°低头</button>
+          <button class="preset-btn" data-preset="shrimp" data-i18n="p4Short">🦐 90°虾米</button>
+        </div>
+
+        <div class="canvas-wrap">
+          <div class="angle-banner">
+            <span class="pill-tag" id="angleBadge" style="display:none"></span>
+            <span class="pill-tag warn" id="modeBadge" style="display:none"></span>
           </div>
-
-          <div class="mask-bar">
-            <span class="mask-label" data-i18n="maskLabel">隐私遮罩：</span>
-            <div class="seg-group" id="maskGroup">
-              <button class="seg-btn active" data-mask="skeleton" data-i18n="maskSkel">仅保留骨架</button>
-              <button class="seg-btn" data-mask="blur" data-i18n="maskBlur">重度模糊</button>
-              <button class="seg-btn" data-mask="original" data-i18n="maskOrig">原图</button>
-            </div>
-          </div>
-
-          <div class="canvas-wrap">
-            <div class="angle-banner">
-              <span class="pill-tag" id="angleBadge">📐 44° Oblique · 3D Corrected</span>
-              <span class="pill-tag" id="facingBadge">👉 Facing Right</span>
-              <span class="pill-tag warn" id="modeBadge" style="display:none"></span>
-            </div>
-            <div class="countdown-overlay" id="countdownOverlay">5</div>
+          <div class="canvas-stage">
             <canvas id="poseCanvas" width="640" height="480"></canvas>
             <canvas id="hintCanvas" width="640" height="480" aria-hidden="true"></canvas>
           </div>
-          <div class="drag-hint" id="dragHint" data-i18n="dragHint">💡 发光圆点可以拖动，微调关节让评分更准</div>
-
-          <div class="calib-bar">
-            <button class="btn btn-sm" id="btnCalib">🎯 <span data-i18n="btnCalib">两点快校准 (点耳朵→点肩膀)</span></button>
-            <button class="btn btn-sm" id="btnFlip">⇄ <span data-i18n="btnFlip">左右翻转</span></button>
-            <button class="btn btn-sm" id="btnRerun">🔄 <span data-i18n="btnRerun">重跑 AI</span></button>
-            <button class="btn btn-sm" id="btnUpper">🪑 <span data-i18n="btnUpper">上半身模式</span></button>
-          </div>
-          <div class="calib-tip" id="calibTip"></div>
-          <div class="upper-tip" id="upperTip"></div>
         </div>
+
+        <div class="tool-bar">
+          <div class="seg-group" id="maskGroup">
+            <button class="seg-btn active" data-mask="skeleton" data-i18n="maskSkel">骨架</button>
+            <button class="seg-btn" data-mask="blur" data-i18n="maskBlur">模糊</button>
+            <button class="seg-btn" data-mask="original" data-i18n="maskOrig">原图</button>
+          </div>
+          <div class="tool-btns">
+            <button class="btn btn-sm" id="btnCalib">🎯 <span data-i18n="btnCalib">校准</span></button>
+            <button class="btn btn-sm btn-icon" id="btnFlip" aria-label="Flip" title="Flip">⇄</button>
+            <button class="btn btn-sm" id="btnUpper">🪑 <span data-i18n="btnUpper">上半身</span></button>
+          </div>
+        </div>
+        <div class="calib-tip" id="calibTip"></div>
+        <div class="upper-tip" id="upperTip"></div>
       </div>
 
-      <!-- Right Column: Metrics & Share Card -->
-      <div>
-        <div class="card">
-          <div class="pk-banner" id="pkBanner"></div>
+      <!-- Right Column: Metrics & Roast -->
+      <div class="card right-card">
+        <div class="pk-banner" id="pkBanner"></div>
 
-          <div class="score-hero">
-            <canvas class="mascot-canvas" id="mascotCanvas" width="260" height="300" aria-label="Shrimp mascot"></canvas>
-            <div class="score-side">
-              <div style="font-size:12px;color:var(--muted);font-weight:700;" data-i18n="scoreLabel">SHRIMP SCORE · 虾米指数</div>
-              <div class="score-num-wrap">
-                <div class="score-num" id="scoreVal">76</div>
-                <div class="score-max">/ 100</div>
-              </div>
-              <div class="tier-badge" id="tierBadge">Full Shrimp</div>
+        <div class="score-hero">
+          <canvas class="mascot-canvas" id="mascotCanvas" width="260" height="300" aria-label="Shrimp mascot"></canvas>
+          <div class="score-side">
+            <div style="font-size:12px;color:var(--muted);font-weight:700;" data-i18n="scoreLabel">SHRIMP SCORE · 虾米指数</div>
+            <div class="score-num-wrap">
+              <div class="score-num" id="scoreVal">76</div>
+              <div class="score-max">/ 100</div>
             </div>
-          </div>
-
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-
-          <div class="metrics-grid">
-            <div class="metric-box">
-              <div class="metric-val" id="neckVal">34°</div>
-              <div class="metric-lbl" data-i18n="mNeck">头前引角</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-val" id="curveVal">28°</div>
-              <div class="metric-lbl" data-i18n="mCurve">C 型弯曲</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-val" id="loadVal">42 lbs</div>
-              <div class="metric-lbl" data-i18n="mLoad">颈椎负重</div>
-            </div>
-          </div>
-
-          <div class="roast-box">
-            <div class="roast-quote" id="roastQuote"></div>
-            <div class="roast-fix" id="roastFix"></div>
-            <div class="roast-actions">
-              <button class="btn btn-sm btn-dice" id="btnReroll" type="button"><span class="dice-ic">🎲</span> <span data-i18n="btnReroll">换一句吐槽</span></button>
-            </div>
+            <div class="tier-badge" id="tierBadge">Full Shrimp</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-preview-header">
-            <span style="font-size:13px;font-weight:700;" data-i18n="cardTitle">🧾 诊断分享卡（长按可直接存相册）</span>
-            <div class="seg-group" id="themeGroup">
-              <button class="seg-btn active" data-theme="receipt" data-i18n="tReceipt">热敏小票</button>
-              <button class="seg-btn" data-theme="cyber" data-i18n="tCyber">赛博暗黑</button>
-            </div>
-          </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
 
-          <div class="card-img-wrap">
-            <img id="shareImg" alt="ShrimpCheck Card" />
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-val" id="neckVal">34°</div>
+            <div class="metric-lbl" data-i18n="mNeck">头前引角</div>
           </div>
+          <div class="metric-box">
+            <div class="metric-val" id="curveVal">28°</div>
+            <div class="metric-lbl" data-i18n="mCurve">C 型弯曲</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="loadVal">42 lbs</div>
+            <div class="metric-lbl" data-i18n="mLoad">颈椎负重</div>
+          </div>
+        </div>
 
-          <div class="btn-row" style="margin-top:10px;margin-bottom:0;">
-            <button class="btn btn-primary btn-sm" id="btnSaveCard">📸 <span data-i18n="btnSave">保存 / 纯净截图</span></button>
-            <button class="btn btn-sm" id="btnCopyImg">🖼️ <span data-i18n="btnCopyImg">复制图片</span></button>
-            <button class="btn btn-sm" id="btnCopySlack">📋 <span data-i18n="btnCopySlack">复制战报</span></button>
+        <div class="roast-box">
+          <div class="roast-quote" id="roastQuote"></div>
+          <div class="roast-actions">
+            <button class="btn btn-sm btn-dice" id="btnReroll" type="button"><span class="dice-ic">🎲</span> <span data-i18n="btnReroll">换一句吐槽</span></button>
           </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:auto;margin-bottom:0;">
+          <button class="btn btn-primary" id="btnSaveCard">🧾 <span data-i18n="btnSave">生成诊断卡</span></button>
+          <button class="btn" id="btnCopySlack">📋 <span data-i18n="btnCopySlack">复制战报</span></button>
         </div>
       </div>
     </div>
@@ -831,9 +768,17 @@
   <div class="modal-backdrop" id="saveModal">
     <img id="modalImg" class="modal-img" alt="Diagnostic Card" />
     <div class="modal-controls">
-      <div class="modal-hint" data-i18n="modalHint">长按上方图片保存至相册，或点击隐藏按钮进行纯净截屏</div>
-      <button class="btn btn-primary btn-sm" id="btnNativeShare">📤 <span data-i18n="btnShareSys">系统分享 / 存相册</span></button>
-      <button class="btn btn-sm" id="btnToggleClean">🙈 <span data-i18n="btnClean">隐藏按钮（纯净截屏）</span></button>
+      <div class="modal-theme-bar">
+        <div class="seg-group" id="themeGroup">
+          <button class="seg-btn active" data-theme="receipt" data-i18n="tReceipt">热敏小票</button>
+          <button class="seg-btn" data-theme="cyber" data-i18n="tCyber">赛博暗黑</button>
+        </div>
+      </div>
+      <div class="modal-hint" data-i18n="modalHint">长按图片保存，或隐藏按钮纯净截屏</div>
+      <button class="btn btn-primary btn-sm" id="btnDownload">⬇️ <span data-i18n="btnDownload">下载 PNG</span></button>
+      <button class="btn btn-sm" id="btnCopyImg">🖼️ <span data-i18n="btnCopyImg">复制图片</span></button>
+      <button class="btn btn-sm" id="btnNativeShare">📤 <span data-i18n="btnShareSys">系统分享</span></button>
+      <button class="btn btn-sm" id="btnToggleClean">🙈 <span data-i18n="btnClean">隐藏按钮</span></button>
       <button class="btn btn-sm" id="btnCloseModal">✕ <span data-i18n="btnClose">关闭</span></button>
     </div>
   </div>
@@ -844,29 +789,19 @@
     (function () {
       const I18N = {
         zh: {
-          subtitle: "100% 本地隐私 · 职场虾米坐姿检测",
-          engineReady: "本地引擎就绪 · 零上传",
-          engineAi: "MediaPipe 3D 视觉已激活",
-          btnCamera: "同事抓拍",
-          btnUpload: "相册选图",
-          btnTimer: "5秒自拍",
-          btnSimPk: "模拟同事 PK",
-          btnCopyPk: "复制 PK 链接",
-          p1Title: "🦦 狐獴挺拔",
-          p1Desc: "~12% 标准健康坐姿",
-          p2Title: "🐢 轻度乌龟颈",
-          p2Desc: "~42% 微微前倾",
-          p3Title: "💻 45° 笔记本低头",
-          p3Desc: "~76% 斜侧面 3D 纠正",
-          p4Title: "🦐 90° 完全虾米",
-          p4Desc: "~92% C 型脊柱虾皇",
-          maskLabel: "隐私遮罩：",
-          maskSkel: "仅保留骨架",
-          maskBlur: "重度模糊",
+          engineShort: "100% 本地",
+          engineAi: "AI 3D 已就绪",
+          btnCamera: "拍照",
+          btnUpload: "相册",
+          p1Short: "🦦 挺拔",
+          p2Short: "🐢 微弯",
+          p3Short: "💻 45°低头",
+          p4Short: "🦐 90°虾米",
+          maskSkel: "骨架",
+          maskBlur: "模糊",
           maskOrig: "原图",
-          btnCalib: "两点快校准 (点耳朵→点肩膀)",
+          btnCalib: "校准",
           btnFlip: "左右翻转",
-          btnRerun: "重跑 AI",
           calibStep1: "第 1/2 步：请在画面中点击【耳朵】中心位置",
           calibStep2: "第 2/2 步：请继续点击【肩膀】中心位置",
           calibDone: "校准完成！已自动贴合脊柱曲线",
@@ -874,24 +809,20 @@
           mNeck: "头前引角",
           mCurve: "C 型弯曲",
           mLoad: "颈椎负重",
-          cardTitle: "🧾 诊断分享卡（长按可直接存相册）",
           tReceipt: "热敏小票",
           tCyber: "赛博暗黑",
-          btnSave: "保存 / 纯净截图",
+          btnSave: "生成诊断卡",
+          btnDownload: "下载 PNG",
           btnCopyImg: "复制图片",
           btnCopySlack: "复制战报",
-          modalHint: "长按上方图片保存至相册，或点图片/按钮进入纯净截屏",
-          btnShareSys: "系统分享 / 存相册",
-          btnClean: "隐藏按钮（纯净截屏）",
+          modalHint: "长按图片保存，或隐藏按钮纯净截屏",
+          btnShareSys: "系统分享",
+          btnClean: "隐藏按钮",
           btnClose: "关闭",
           copiedSlack: "已复制 Slack/微信战报！",
-          copiedPk: "已复制同事 PK 挑战链接！",
           copiedImg: "诊断卡已复制到剪贴板！",
           copyImgFail: "当前浏览器不支持直接复制图片，请长按保存",
-          facingR: "👉 面朝右侧",
-          facingL: "👈 面朝左侧",
-          obliqueTag: "斜侧面 · 已 3D 透视纠正",
-          sideTag: "标准正侧面视角",
+          obliqueTag: "斜侧面 · 3D 纠正",
           joints: { nose: "鼻子", ear: "耳朵", shoulder: "肩膀", hip: "髋部" },
           tiers: ["狐獴哨兵", "轻度摸鱼弯", "屏幕吸尘器", "完全虾米化", "C型脊柱传说"],
           roasts: [
@@ -933,44 +864,27 @@
           ],
           starBtn: "Star on GitHub",
           btnReroll: "换一句吐槽",
-          btnUpper: "上半身模式",
+          btnUpper: "上半身",
           upperTip: "检测到髋部被办公桌遮挡，已自动切换「上半身模式」：仅用耳朵+肩膀计算头前引角与颈椎负重，不评估躯干弯曲。",
           upperOn: "已切换为上半身模式（仅耳朵+肩膀）",
           fullOn: "已切换为全身模式",
-          dragHint: "💡 发光圆点可以拖动，微调关节让评分更准",
-          fixes: [
-            "保持当前状态：显示器上沿与视线平齐，双肩自然下沉放松。",
-            "调整建议：将屏幕抬高 6～8 cm，下巴微收，每 45 分钟起身接水一次。",
-            "调整建议：给笔记本加个增高架（抬高 12 cm）并外接键盘，把腰部靠实椅背。",
-            "紧急调整：显示器抬高 15 cm，双脚平踩地面，立刻做 3 组肩胛骨后缩拉伸。"
-          ],
           pkWin: "⚔️ 同事 PK：你的虾米指数 ({me}%) 击败了同事 ({op}%)，荣膺工位虾皇！",
           pkLose: "⚔️ 同事 PK：同事 ({op}%) 比你 ({me}%) 更像虾米，快去提醒他直起腰！"
         },
         en: {
-          subtitle: "100% Browser-Local · Privacy-First Posture Check",
-          engineReady: "Local Engine Ready · Zero Upload",
-          engineAi: "MediaPipe 3D Vision Active",
-          btnCamera: "Snap Coworker",
-          btnUpload: "Upload Photo",
-          btnTimer: "5s Self-Timer",
-          btnSimPk: "Simulate PK",
-          btnCopyPk: "Copy PK Link",
-          p1Title: "🦦 Meerkat Upright",
-          p1Desc: "~12% Healthy Alignment",
-          p2Title: "🐢 Casual Slouch",
-          p2Desc: "~42% Mild Tech Neck",
-          p3Title: "💻 45° Laptop Neck",
-          p3Desc: "~76% Oblique 3D Corrected",
-          p4Title: "🦐 90° Full Shrimp",
-          p4Desc: "~92% C-Curve Legend",
-          maskLabel: "Privacy Mask:",
-          maskSkel: "Skeleton Only",
-          maskBlur: "Heavy Blur",
+          engineShort: "100% Local",
+          engineAi: "AI 3D Ready",
+          btnCamera: "Snap",
+          btnUpload: "Upload",
+          p1Short: "🦦 Upright",
+          p2Short: "🐢 Slouch",
+          p3Short: "💻 Laptop",
+          p4Short: "🦐 Shrimp",
+          maskSkel: "Skeleton",
+          maskBlur: "Blur",
           maskOrig: "Original",
-          btnCalib: "2-Tap Calibrate (Ear → Shoulder)",
+          btnCalib: "Calibrate",
           btnFlip: "Flip L/R",
-          btnRerun: "Re-run AI",
           calibStep1: "Step 1/2: Tap on the center of the EAR",
           calibStep2: "Step 2/2: Tap on the center of the SHOULDER",
           calibDone: "Calibrated! Spine curve aligned.",
@@ -978,24 +892,20 @@
           mNeck: "Head Tilt",
           mCurve: "C-Curve",
           mLoad: "Neck Load",
-          cardTitle: "🧾 Diagnostic Card (Long-press to Save)",
           tReceipt: "Receipt",
           tCyber: "Cyber Dark",
-          btnSave: "Save / Clean Shot",
+          btnSave: "Get Card",
+          btnDownload: "Download PNG",
           btnCopyImg: "Copy Image",
-          btnCopySlack: "Copy for Slack",
-          modalHint: "Long-press image to save, or tap to hide buttons for a clean screenshot",
-          btnShareSys: "Share / Save Photo",
-          btnClean: "Hide UI (Clean Shot)",
+          btnCopySlack: "Copy Report",
+          modalHint: "Long-press image to save, or hide UI for a clean shot",
+          btnShareSys: "Share",
+          btnClean: "Clean Shot",
           btnClose: "Close",
           copiedSlack: "Copied Wordle-style report for Slack!",
-          copiedPk: "Copied Coworker PK challenge link!",
           copiedImg: "Card image copied to clipboard!",
           copyImgFail: "Clipboard image unsupported here—long-press to save.",
-          facingR: "👉 Facing Right",
-          facingL: "👈 Facing Left",
-          obliqueTag: "Oblique · 3D Corrected",
-          sideTag: "True Side Profile",
+          obliqueTag: "Oblique · 3D",
           joints: { nose: "Nose", ear: "Ear", shoulder: "Shoulder", hip: "Hip" },
           tiers: ["Meerkat", "Casual Slouch", "Tech Neck", "Full Shrimp", "C-Curve Legend"],
           roasts: [
@@ -1037,44 +947,27 @@
           ],
           starBtn: "Star on GitHub",
           btnReroll: "Roast Me Again",
-          btnUpper: "Upper-Body Mode",
+          btnUpper: "Upper-Body",
           upperTip: "Hip hidden behind the desk — switched to Upper-Body Mode: head tilt & neck load now use ear + shoulder only, torso curve is skipped.",
           upperOn: "Upper-body mode on (ear + shoulder only)",
           fullOn: "Full-body mode on",
-          dragHint: "💡 Drag the glowing dots to fine-tune the joints",
-          fixes: [
-            "Keep it up: Top of monitor at eye level, shoulders relaxed back.",
-            "Quick fix: Raise screen by 3 inches (7 cm) and tuck your chin slightly.",
-            "Quick fix: Put that laptop on a stand (+12 cm), use an external keyboard, and sit back.",
-            "Urgent fix: Raise monitor 6 inches (15 cm), plant both feet flat, and do 3 chin tucks."
-          ],
           pkWin: "⚔️ Coworker PK: Your Shrimp Score ({me}%) beat your coworker ({op}%)!",
           pkLose: "⚔️ Coworker PK: Coworker ({op}%) is shrimping harder than you ({me}%)!"
         },
         ja: {
-          subtitle: "100% ローカル処理 · プライバシー保護姿勢チェック",
-          engineReady: "ローカルエンジン準備完了 · 送信ゼロ",
-          engineAi: "MediaPipe 3D 認識有効",
-          btnCamera: "同僚を撮影",
-          btnUpload: "写真を選択",
-          btnTimer: "5秒タイマー",
-          btnSimPk: "同僚PK模擬",
-          btnCopyPk: "PKリンクコピー",
-          p1Title: "🦦 ミーアキャット姿勢",
-          p1Desc: "~12% 理想的な直立姿勢",
-          p2Title: "🐢 軽度スマホ首",
-          p2Desc: "~42% 少し前傾",
-          p3Title: "💻 45° ノートPC猫背",
-          p3Desc: "~76% 斜め3D補正済み",
-          p4Title: "🦐 90° 完全エビ姿勢",
-          p4Desc: "~92% Cカーブ伝説級",
-          maskLabel: "プライバシー:",
-          maskSkel: "骨格のみ",
-          maskBlur: "強ぼかし",
+          engineShort: "100% ローカル",
+          engineAi: "AI 3D 準備完了",
+          btnCamera: "撮影",
+          btnUpload: "写真",
+          p1Short: "🦦 直立",
+          p2Short: "🐢 猫背",
+          p3Short: "💻 PC猫背",
+          p4Short: "🦐 エビ",
+          maskSkel: "骨格",
+          maskBlur: "ぼかし",
           maskOrig: "元画像",
-          btnCalib: "2点クイック補正 (耳→肩)",
+          btnCalib: "補正",
           btnFlip: "左右反転",
-          btnRerun: "AI再実行",
           calibStep1: "手順 1/2：【耳】の中心をタップしてください",
           calibStep2: "手順 2/2：【肩】の中心をタップしてください",
           calibDone: "補正完了！背骨ラインを合わせました",
@@ -1082,24 +975,20 @@
           mNeck: "頭部前傾角",
           mCurve: "C字湾曲",
           mLoad: "首への負荷",
-          cardTitle: "🧾 診断カード（長押しで保存可能）",
           tReceipt: "レシート風",
           tCyber: "サイバー風",
-          btnSave: "保存 / クリーン撮影",
+          btnSave: "診断カード",
+          btnDownload: "PNG保存",
           btnCopyImg: "画像コピー",
-          btnCopySlack: "Slack用コピー",
-          modalHint: "画像を長押しして保存、またはタップしてUIを非表示",
-          btnShareSys: "共有 / 写真に保存",
-          btnClean: "ボタン非表示（スクショ用）",
+          btnCopySlack: "戦報コピー",
+          modalHint: "長押しで保存、またはUI非表示でスクショ",
+          btnShareSys: "共有",
+          btnClean: "UI非表示",
           btnClose: "閉じる",
           copiedSlack: "Slack用レポートをコピーしました！",
-          copiedPk: "同僚PK対戦リンクをコピーしました！",
           copiedImg: "診断カードをコピーしました！",
           copyImgFail: "長押しして画像を保存してください",
-          facingR: "👉 右向き",
-          facingL: "👈 左向き",
-          obliqueTag: "斜めアングル · 3D補正済",
-          sideTag: "真横アングル",
+          obliqueTag: "斜め · 3D補正",
           joints: { nose: "鼻", ear: "耳", shoulder: "肩", hip: "腰" },
           tiers: ["ミーアキャット", "ちょい猫背", "ストレートネック", "完全エビ姿勢", "Cカーブ伝説"],
           roasts: [
@@ -1141,44 +1030,27 @@
           ],
           starBtn: "GitHubでStar",
           btnReroll: "別の毒舌に変更",
-          btnUpper: "上半身モード",
+          btnUpper: "上半身",
           upperTip: "腰が机で隠れているため「上半身モード」に自動切替：耳と肩だけで頭部前傾角と首への負荷を計算し、体幹の湾曲は評価しません。",
           upperOn: "上半身モードに切り替えました（耳＋肩のみ）",
           fullOn: "全身モードに切り替えました",
-          dragHint: "💡 光る点をドラッグして関節を微調整できます",
-          fixes: [
-            "完璧です：モニター上端を目線の高さに保ち、肩の力を抜きましょう。",
-            "改善ヒント：画面を7cm高くし、軽く顎を引いて作業しましょう。",
-            "改善ヒント：ノートPCスタンド（+12cm）と外付けキーボードを使いましょう。",
-            "緊急ケア：モニターを15cm上げ、3回ほど肩甲骨を寄せるストレッチを！"
-          ],
           pkWin: "⚔️ 同僚PK：あなたのエビ指数 ({me}%) が同僚 ({op}%) に勝利！",
           pkLose: "⚔️ 同僚PK：同僚 ({op}%) の方があなた ({me}%) よりエビ化しています！"
         },
         ko: {
-          subtitle: "100% 로컬 처리 · 사진 유출 없는 거북목/새우등 측정",
-          engineReady: "로컬 엔진 준비 완료 · 서버 전송 없음",
-          engineAi: "MediaPipe 3D 비전 활성",
-          btnCamera: "동료 찍어주기",
-          btnUpload: "사진 업로드",
-          btnTimer: "5초 셀프타이머",
-          btnSimPk: "동료 PK 시뮬",
-          btnCopyPk: "PK 링크 복사",
-          p1Title: "🦦 미어캣 바른자세",
-          p1Desc: "~12% 표준 건강한 자세",
-          p2Title: "🐢 경미한 거북목",
-          p2Desc: "~42% 살짝 앞으로 기울어짐",
-          p3Title: "💻 45° 노트북 거북목",
-          p3Desc: "~76% 사선 3D 보정 완료",
-          p4Title: "🦐 90° 완벽한 새우등",
-          p4Desc: "~92% C커브 전설 등급",
-          maskLabel: "프라이버시:",
-          maskSkel: "뼈대만 표시",
-          maskBlur: "강한 블러",
+          engineShort: "100% 로컬",
+          engineAi: "AI 3D 활성",
+          btnCamera: "촬영",
+          btnUpload: "업로드",
+          p1Short: "🦦 바른자세",
+          p2Short: "🐢 거북목",
+          p3Short: "💻 노트북",
+          p4Short: "🦐 새우등",
+          maskSkel: "뼈대",
+          maskBlur: "블러",
           maskOrig: "원본",
-          btnCalib: "2점 빠른 보정 (귀→어깨)",
+          btnCalib: "보정",
           btnFlip: "좌우 반전",
-          btnRerun: "AI 재실행",
           calibStep1: "1/2단계: 화면에서 【귀】 중심을 터치하세요",
           calibStep2: "2/2단계: 이어서 【어깨】 중심을 터치하세요",
           calibDone: "보정 완료! 척추 곡선이 정렬되었습니다",
@@ -1186,24 +1058,20 @@
           mNeck: "목 전방각",
           mCurve: "C자 굽음",
           mLoad: "경추 하중",
-          cardTitle: "🧾 진단 카드 (길게 눌러 앨범 저장)",
           tReceipt: "영수증 스타일",
           tCyber: "사이버 다크",
-          btnSave: "저장 / 깔끔 캡처",
+          btnSave: "진단 카드",
+          btnDownload: "PNG 저장",
           btnCopyImg: "이미지 복사",
-          btnCopySlack: "Slack 리포트 복사",
-          modalHint: "이미지를 길게 눌러 저장하거나 화면을 터치해 버튼을 숨기세요",
-          btnShareSys: "공유 / 사진 저장",
-          btnClean: "버튼 숨기기 (캡처용)",
+          btnCopySlack: "리포트 복사",
+          modalHint: "길게 눌러 저장하거나 버튼을 숨기세요",
+          btnShareSys: "공유",
+          btnClean: "버튼 숨기기",
           btnClose: "닫기",
           copiedSlack: "Slack 리포트가 복사되었습니다!",
-          copiedPk: "동료 PK 도전 링크가 복사되었습니다!",
           copiedImg: "진단 카드가 클립보드에 복사되었습니다!",
           copyImgFail: "이미지를 길게 눌러 저장해 주세요",
-          facingR: "👉 오른쪽 방향",
-          facingL: "👈 왼쪽 방향",
-          obliqueTag: "사선 촬영 · 3D 원근 보정됨",
-          sideTag: "정측면 촬영",
+          obliqueTag: "사선 · 3D 보정",
           joints: { nose: "코", ear: "귀", shoulder: "어깨", hip: "골반" },
           tiers: ["미어캣", "살짝 굽은등", "거북목 주의", "완벽한 새우", "C커브 전설"],
           roasts: [
@@ -1249,40 +1117,23 @@
           upperTip: "골반이 책상에 가려져 '상체 모드'로 자동 전환했어요. 귀와 어깨만으로 목 전방각과 경추 하중을 계산하며, 몸통 굽음은 평가하지 않습니다.",
           upperOn: "상체 모드로 전환됨 (귀+어깨만 사용)",
           fullOn: "전신 모드로 전환됨",
-          dragHint: "💡 빛나는 점을 드래그해 관절 위치를 미세 조정하세요",
-          fixes: [
-            "현재 자세 유지: 모니터 상단을 눈높이에 맞추고 어깨 힘을 빼세요.",
-            "교정 팁: 화면을 7cm 높이고 턱을 살짝 당겨주세요.",
-            "교정 팁: 노트북 거치대(+12cm)와 외장 키보드를 사용해 시선을 높이세요.",
-            "긴급 처방: 모니터를 15cm 높이고 턱 당기기 스트레칭을 3회 실시하세요."
-          ],
           pkWin: "⚔️ 동료 PK: 당신의 새우 지수 ({me}%)가 동료 ({op}%)를 이겼습니다!",
           pkLose: "⚔️ 동료 PK: 동료 ({op}%)가 당신 ({me}%)보다 더 심한 새우등입니다!"
         },
         es: {
-          subtitle: "100% Local · Detector de Postura de Camarón sin Subir Fotos",
-          engineReady: "Motor Local Listo · Cero Subidas",
-          engineAi: "Visión 3D MediaPipe Activa",
-          btnCamera: "Foto a Colega",
-          btnUpload: "Subir Foto",
-          btnTimer: "Temporizador 5s",
-          btnSimPk: "Simular PK",
-          btnCopyPk: "Copiar Link PK",
-          p1Title: "🦦 Suricata Erguido",
-          p1Desc: "~12% Postura Saludable",
-          p2Title: "🐢 Cuello Técnico Leve",
-          p2Desc: "~42% Inclinación Leve",
-          p3Title: "💻 45° Laptop Encorvado",
-          p3Desc: "~76% Corrección 3D Oblicua",
-          p4Title: "🦐 90° Camarón Total",
-          p4Desc: "~92% Leyenda Curva-C",
-          maskLabel: "Privacidad:",
-          maskSkel: "Solo Esqueleto",
+          engineShort: "100% Local",
+          engineAi: "IA 3D Lista",
+          btnCamera: "Foto",
+          btnUpload: "Subir",
+          p1Short: "🦦 Erguido",
+          p2Short: "🐢 Leve",
+          p3Short: "💻 Laptop",
+          p4Short: "🦐 Camarón",
+          maskSkel: "Esqueleto",
           maskBlur: "Desenfoque",
           maskOrig: "Original",
-          btnCalib: "Calibrar 2 Toques (Oreja → Hombro)",
+          btnCalib: "Calibrar",
           btnFlip: "Voltear",
-          btnRerun: "Re-ejecutar IA",
           calibStep1: "Paso 1/2: Toca el centro de la OREJA",
           calibStep2: "Paso 2/2: Toca el centro del HOMBRO",
           calibDone: "¡Calibrado! Curva espinal alineada.",
@@ -1290,24 +1141,20 @@
           mNeck: "Inclinación",
           mCurve: "Curva C",
           mLoad: "Carga Cervical",
-          cardTitle: "🧾 Tarjeta Diagnóstico (Mantén pulsado para guardar)",
           tReceipt: "Ticket",
           tCyber: "Cyber Oscuro",
-          btnSave: "Guardar / Captura",
+          btnSave: "Ver Tarjeta",
+          btnDownload: "Descargar PNG",
           btnCopyImg: "Copiar Imagen",
-          btnCopySlack: "Copiar para Slack",
-          modalHint: "Mantén pulsada la imagen para guardar o toca para ocultar botones",
-          btnShareSys: "Compartir / Guardar",
-          btnClean: "Ocultar Botones (Captura)",
+          btnCopySlack: "Copiar",
+          modalHint: "Mantén pulsada la imagen u oculta los botones",
+          btnShareSys: "Compartir",
+          btnClean: "Captura limpia",
           btnClose: "Cerrar",
           copiedSlack: "¡Reporte copiado para Slack!",
-          copiedPk: "¡Enlace de reto PK copiado!",
           copiedImg: "¡Imagen copiada al portapapeles!",
           copyImgFail: "Mantén pulsada la imagen para guardarla.",
-          facingR: "👉 Mirando Derecha",
-          facingL: "👈 Mirando Izquierda",
-          obliqueTag: "Oblicuo · Corregido en 3D",
-          sideTag: "Perfil Lateral Real",
+          obliqueTag: "Oblicuo · 3D",
           joints: { nose: "Nariz", ear: "Oreja", shoulder: "Hombro", hip: "Cadera" },
           tiers: ["Suricata", "Encorvado Leve", "Cuello Tech", "Camarón Total", "Leyenda Curva-C"],
           roasts: [
@@ -1349,17 +1196,10 @@
           ],
           starBtn: "Star en GitHub",
           btnReroll: "Otra pulla",
-          btnUpper: "Modo medio cuerpo",
+          btnUpper: "Medio cuerpo",
           upperTip: "Cadera oculta tras el escritorio: se activó el Modo medio cuerpo. La inclinación y la carga cervical usan solo oreja y hombro; no se evalúa la curva del torso.",
           upperOn: "Modo medio cuerpo activado (solo oreja + hombro)",
           fullOn: "Modo cuerpo completo activado",
-          dragHint: "💡 Arrastra los puntos brillantes para afinar las articulaciones",
-          fixes: [
-            "Sigue así: Borde superior del monitor a la altura de los ojos, hombros relajados.",
-            "Ajuste rápido: Sube la pantalla 7 cm y mete ligeramente la barbilla.",
-            "Ajuste rápido: Usa un soporte para laptop (+12 cm) y teclado externo.",
-            "Ajuste urgente: Sube el monitor 15 cm, apoya los pies y estira los hombros."
-          ],
           pkWin: "⚔️ PK Colega: ¡Tu Índice Camarón ({me}%) venció a tu colega ({op}%)!",
           pkLose: "⚔️ PK Colega: ¡Tu colega ({op}%) está más encorvado que tú ({me}%)!"
         }
@@ -1434,8 +1274,8 @@
       const ctx = poseCanvas.getContext("2d");
       const exportCanvas = document.getElementById("exportCanvas");
       const ectx = exportCanvas.getContext("2d");
-      const shareImg = document.getElementById("shareImg");
       const modalImg = document.getElementById("modalImg");
+      const saveModal = document.getElementById("saveModal");
       const hintCanvas = document.getElementById("hintCanvas");
       const hctx = hintCanvas.getContext("2d");
       const mascotCanvas = document.getElementById("mascotCanvas");
@@ -2015,7 +1855,6 @@
         if (state.hintDone) return;
         state.hintDone = true;
         try { localStorage.setItem(HINT_KEY, "1"); } catch (e) {}
-        document.getElementById("dragHint").style.display = "none";
         hctx.clearRect(0, 0, hintCanvas.width, hintCanvas.height);
       }
 
@@ -2386,7 +2225,6 @@
         ectx.fillText(`⭐ ${REPO_SHORT}`, 44, 1086);
 
         const dataUrl = exportCanvas.toDataURL("image/png");
-        shareImg.src = dataUrl;
         modalImg.src = dataUrl;
       }
 
@@ -2411,8 +2249,7 @@
         c.fillText(line.trimEnd(), x, curY);
       }
 
-      let exportTimer = null;
-      function updateAll(skipExport) {
+      function updateAll() {
         const t = I18N[state.lang];
         const m = computeMetrics();
         state.lastMetrics = m;
@@ -2426,7 +2263,6 @@
         document.getElementById("loadVal").textContent = `${m.effectiveHeadLbs} lbs`;
 
         document.getElementById("roastQuote").textContent = `“${getRoast(t, m)}”`;
-        document.getElementById("roastFix").textContent = t.fixes[m.fixIdx];
 
         // Upper-body mode UI
         const modeBadge = document.getElementById("modeBadge");
@@ -2440,17 +2276,15 @@
         } else {
           upperTip.style.display = "none";
         }
-        document.getElementById("dragHint").style.display = state.hintDone ? "none" : "block";
 
         const angleBadge = document.getElementById("angleBadge");
         if (state.obliqueDeg > 10) {
+          angleBadge.style.display = "";
           angleBadge.textContent = `📐 ${state.obliqueDeg}° ${t.obliqueTag}`;
           angleBadge.classList.add("warn");
         } else {
-          angleBadge.textContent = `📐 ${t.sideTag}`;
-          angleBadge.classList.remove("warn");
+          angleBadge.style.display = "none";
         }
-        document.getElementById("facingBadge").textContent = m.facing === 1 ? t.facingR : t.facingL;
 
         const pkBanner = document.getElementById("pkBanner");
         if (state.pkOpponent) {
@@ -2465,13 +2299,7 @@
 
         drawScene(m);
         renderMascot(0);
-        // While dragging, debounce the (expensive) PNG export; always flush when idle.
-        clearTimeout(exportTimer);
-        if (skipExport) {
-          exportTimer = setTimeout(() => {
-            if (!state.dragging) renderExportCard(computeMetrics());
-          }, 180);
-        } else {
+        if (saveModal.classList.contains("open")) {
           renderExportCard(m);
         }
       }
@@ -2483,6 +2311,9 @@
           const key = el.getAttribute("data-i18n");
           if (t[key]) el.textContent = t[key];
         });
+        const flipBtn = document.getElementById("btnFlip");
+        flipBtn.setAttribute("aria-label", t.btnFlip);
+        flipBtn.setAttribute("title", t.btnFlip);
         if (state.mpReady) {
           document.getElementById("engineText").textContent = t.engineAi;
         }
@@ -2571,7 +2402,7 @@
         const before = state.lastMetrics;
         state.joints[state.dragging] = { x: pos.nx, y: pos.ny };
         state.pointerPos = pos;
-        updateAll(true);
+        updateAll();
         const after = state.lastMetrics;
         if (before && after) {
           const b = alignFlags(before);
@@ -2647,24 +2478,6 @@
         handleImageFile(e.target.files[0]);
       });
 
-      // 5s Self-Timer countdown -> opens camera
-      document.getElementById("btnTimer").addEventListener("click", () => {
-        const overlay = document.getElementById("countdownOverlay");
-        let sec = 5;
-        overlay.textContent = sec;
-        overlay.style.display = "flex";
-        const iv = setInterval(() => {
-          sec--;
-          if (sec > 0) {
-            overlay.textContent = sec;
-          } else {
-            clearInterval(iv);
-            overlay.style.display = "none";
-            document.getElementById("cameraInput").click();
-          }
-        }, 1000);
-      });
-
       // Presets
       document.querySelectorAll(".preset-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2693,13 +2506,13 @@
         });
       });
 
-      // Card theme
+      // Card theme (inside modal)
       document.querySelectorAll("#themeGroup .seg-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           state.theme = btn.dataset.theme;
-          updateAll();
+          renderExportCard(computeMetrics());
         });
       });
 
@@ -2712,7 +2525,7 @@
         });
       });
 
-      // Calibration, Flip, Re-run AI
+      // Calibration & Flip
       document.getElementById("btnCalib").addEventListener("click", () => {
         state.calibStep = 1;
         const tip = document.getElementById("calibTip");
@@ -2725,17 +2538,6 @@
           state.joints[k].x = +(1 - state.joints[k].x).toFixed(3);
         });
         updateAll();
-      });
-
-      document.getElementById("btnRerun").addEventListener("click", () => {
-        if (state.img && state.mpReady) {
-          runAiDetection();
-        } else {
-          state.calibStep = 1;
-          const tip = document.getElementById("calibTip");
-          tip.style.display = "block";
-          tip.textContent = I18N[state.lang].calibStep1;
-        }
       });
 
       // Upper-body mode toggle (desk hides the hips)
@@ -2763,30 +2565,16 @@
         updateAll();
       });
 
-      // Serverless PK Challenge
-      document.getElementById("btnSimPk").addEventListener("click", () => {
-        state.pkOpponent = {
-          score: 84,
-          joints: PRESETS.shrimp.joints
-        };
-        updateAll();
-      });
-
-      document.getElementById("btnCopyPk").addEventListener("click", async () => {
-        const m = computeMetrics();
-        const payload = btoa(JSON.stringify({ score: m.shrimpScore, joints: state.joints }));
-        const url = `${window.location.origin}${window.location.pathname}?pk=${encodeURIComponent(payload)}`;
-        try {
-          await navigator.clipboard.writeText(url);
-        } catch (e) {}
-        showToast(I18N[state.lang].copiedPk);
-      });
-
-      // Save / Clean Shot / Copy Image / Copy Report
-      const saveModal = document.getElementById("saveModal");
+      // Open diagnostic card modal
       document.getElementById("btnSaveCard").addEventListener("click", () => {
-        // Trigger standard desktop download if supported
+        renderExportCard(computeMetrics());
+        saveModal.classList.remove("clean-mode");
+        saveModal.classList.add("open");
+      });
+
+      document.getElementById("btnDownload").addEventListener("click", () => {
         try {
+          renderExportCard(computeMetrics());
           exportCanvas.toBlob((blob) => {
             if (!blob) return;
             const url = URL.createObjectURL(blob);
@@ -2799,12 +2587,11 @@
             setTimeout(() => URL.revokeObjectURL(url), 60000);
           }, "image/png");
         } catch (e) {}
-        saveModal.classList.remove("clean-mode");
-        saveModal.classList.add("open");
       });
 
       document.getElementById("btnNativeShare").addEventListener("click", async () => {
         try {
+          renderExportCard(computeMetrics());
           exportCanvas.toBlob(async (blob) => {
             if (!blob) return;
             const file = new File([blob], "shrimpcheck.png", { type: "image/png" });
@@ -2838,6 +2625,7 @@
 
       document.getElementById("btnCopyImg").addEventListener("click", async () => {
         try {
+          renderExportCard(computeMetrics());
           exportCanvas.toBlob(async (blob) => {
             if (!blob || !navigator.clipboard || !window.ClipboardItem) {
               showToast(I18N[state.lang].copyImgFail);
@@ -2870,7 +2658,10 @@
       });
 
       // Boot immediately
-      updateAll();
+      if (!(navigator.share && navigator.canShare)) {
+        document.getElementById("btnNativeShare").style.display = "none";
+      }
+      applyLanguage(state.lang);
       initMediaPipeBackground();
       requestAnimationFrame(tick);
     })();
