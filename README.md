@@ -42,7 +42,7 @@ ShrimpCheck has **no backend**. There is no server endpoint to receive an image,
 
 1. **Your photo stays in memory.** Choosing or capturing a photo gives the page a local `File`/`ImageBitmap` object. It is drawn onto an in-page `<canvas>`; it is never passed to `fetch`, `XMLHttpRequest`, `sendBeacon`, or a form.
 2. **Pose detection runs on-device.** [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) is executed in your browser through WebAssembly (CPU delegate). Inference happens locally; only the *model files* are downloaded.
-3. **Privacy mask.** Choose **Skeleton Only** (default for presets), **Heavy Blur**, or **Original** — the exported card only contains what you see on the canvas.
+3. **Privacy mask.** Choose **Skeleton** (default for demo), **Blur**, or **Original** — the exported card only contains what you see on the canvas.
 4. **Export is client-side.** The card is composed on an off-screen canvas and turned into a PNG data URL right in the page.
 5. **Verify it yourself.** Open DevTools → *Network* and use the app: the only requests are the one-time model/WASM downloads (jsDelivr + Google Storage). No request ever carries image data.
 
@@ -105,7 +105,7 @@ Design constraints we keep on purpose:
 - **Single file, zero build** — no `package.json`, no transpiler.
 - **No photo upload logic, ever.**
 - **Mobile first** — no horizontal scroll at 375 px; the exported card is a plain `<img>` so long-press-to-save works in mobile browsers.
-- **All strings in 5 languages** — add new copy to every locale in the `I18N` table.
+- **All strings in 5 languages** — add new copy to every locale in the locale tables.
 
 ---
 
