@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -715,18 +715,18 @@
         <div class="brand-title">ShrimpCheck</div>
         <div class="status-pill" id="engineStatus">
           <span class="status-dot"></span>
-          <span id="engineText" data-i18n="engineShort">100% 本地</span>
+          <span id="engineText" data-i18n="engineShort">100% Local</span>
         </div>
       </div>
       <div class="header-right">
         <div class="lang-wrap" id="langWrap">
           <button class="lang-trigger" id="langToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language">
             <span>🌐</span>
-            <span class="lang-code" id="langCode">中文</span>
+            <span class="lang-code" id="langCode">EN</span>
           </button>
           <div class="lang-menu" id="langMenu" role="menu">
-            <button class="lang-opt active" data-lang="zh" role="menuitem"><span>中文</span><span>✓</span></button>
-            <button class="lang-opt" data-lang="en" role="menuitem"><span>English</span><span></span></button>
+            <button class="lang-opt" data-lang="zh" role="menuitem"><span>中文</span><span></span></button>
+            <button class="lang-opt active" data-lang="en" role="menuitem"><span>English</span><span>✓</span></button>
             <button class="lang-opt" data-lang="ja" role="menuitem"><span>日本語</span><span></span></button>
             <button class="lang-opt" data-lang="ko" role="menuitem"><span>한국어</span><span></span></button>
             <button class="lang-opt" data-lang="es" role="menuitem"><span>Español</span><span></span></button>
@@ -745,8 +745,8 @@
       <!-- Left Column: Capture & Interactive Skeleton -->
       <div class="card left-card">
         <div class="btn-row">
-          <button class="btn btn-primary" id="btnCamera">📷 <span data-i18n="btnCamera">拍照</span></button>
-          <button class="btn" id="btnUpload">🖼️ <span data-i18n="btnUpload">相册</span></button>
+          <button class="btn btn-primary" id="btnCamera">📷 <span data-i18n="btnCamera">Snap</span></button>
+          <button class="btn" id="btnUpload">🖼️ <span data-i18n="btnUpload">Upload</span></button>
         </div>
 
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
@@ -765,13 +765,13 @@
 
         <div class="tool-bar">
           <div class="seg-group" id="maskGroup">
-            <button class="seg-btn active" data-mask="skeleton" data-i18n="maskSkel">骨架</button>
-            <button class="seg-btn" data-mask="blur" data-i18n="maskBlur">模糊</button>
-            <button class="seg-btn" data-mask="original" data-i18n="maskOrig">原图</button>
+            <button class="seg-btn active" data-mask="skeleton" data-i18n="maskSkel">Skeleton</button>
+            <button class="seg-btn" data-mask="blur" data-i18n="maskBlur">Blur</button>
+            <button class="seg-btn" data-mask="original" data-i18n="maskOrig">Original</button>
           </div>
           <div class="tool-btns">
-            <button class="btn btn-sm" id="btnCalib">🎯 <span data-i18n="btnCalib">校准</span></button>
-            <button class="btn btn-sm" id="btnUpper">🪑 <span data-i18n="btnUpper">上半身</span></button>
+            <button class="btn btn-sm" id="btnCalib">🎯 <span data-i18n="btnCalib">Calibrate</span></button>
+            <button class="btn btn-sm" id="btnUpper">🪑 <span data-i18n="btnUpper">Upper-Body</span></button>
           </div>
         </div>
         <div class="calib-tip" id="calibTip"></div>
@@ -785,12 +785,12 @@
         <div class="score-hero">
           <canvas class="mascot-canvas" id="mascotCanvas" width="260" height="300" aria-label="Shrimp mascot"></canvas>
           <div class="score-side">
-            <div style="font-size:12px;color:var(--muted);font-weight:700;" data-i18n="scoreLabel">SHRIMP SCORE · 虾米指数</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;" data-i18n="scoreLabel">SHRIMP SCORE</div>
             <div class="score-num-wrap">
-              <div class="score-num" id="scoreVal">76</div>
+              <div class="score-num" id="scoreVal">88</div>
               <div class="score-max">/ 100</div>
             </div>
-            <div class="tier-badge" id="tierBadge">Full Shrimp</div>
+            <div class="tier-badge" id="tierBadge">C-Curve Legend</div>
           </div>
         </div>
 
@@ -800,34 +800,34 @@
 
         <div class="metrics-grid">
           <div class="metric-box">
-            <div class="metric-val" id="neckVal">34°</div>
-            <div class="metric-lbl" data-i18n="mNeck">头前引角</div>
+            <div class="metric-val" id="neckVal">62°</div>
+            <div class="metric-lbl" data-i18n="mNeck">Head Tilt</div>
           </div>
           <div class="metric-box">
-            <div class="metric-val" id="curveVal">28°</div>
-            <div class="metric-lbl" data-i18n="mCurve">C 型弯曲</div>
+            <div class="metric-val" id="curveVal">42°</div>
+            <div class="metric-lbl" data-i18n="mCurve">C-Curve</div>
           </div>
           <div class="metric-box">
-            <div class="metric-val" id="loadVal">19.1 kg</div>
-            <div class="metric-lbl" data-i18n="mLoad">颈椎负重</div>
+            <div class="metric-val" id="loadVal">60 lbs</div>
+            <div class="metric-lbl" data-i18n="mLoad">Neck Load</div>
           </div>
         </div>
 
         <div class="roast-box">
           <div class="roast-quote" id="roastQuote"></div>
           <div class="roast-actions">
-            <button class="btn btn-sm btn-dice" id="btnReroll" type="button"><span class="dice-ic">🎲</span> <span data-i18n="btnReroll">换一句吐槽</span></button>
+            <button class="btn btn-sm btn-dice" id="btnReroll" type="button"><span class="dice-ic">🎲</span> <span data-i18n="btnReroll">Roast Me Again</span></button>
           </div>
         </div>
 
         <div class="btn-row" style="margin-top:auto;margin-bottom:0;">
-          <button class="btn btn-primary" id="btnSaveCard">🧾 <span data-i18n="btnSave">生成诊断卡</span></button>
-          <button class="btn" id="btnCopySlack">📋 <span data-i18n="btnCopySlack">复制战报</span></button>
+          <button class="btn btn-primary" id="btnSaveCard">🧾 <span data-i18n="btnSave">Get Card</span></button>
+          <button class="btn" id="btnCopySlack">📋 <span data-i18n="btnCopySlack">Copy Report</span></button>
         </div>
       </div>
     </div>
 
-    <div class="privacy-foot" data-i18n="privacyFoot">🔒 100% 浏览器本地计算 · 照片绝不上传</div>
+    <div class="privacy-foot" data-i18n="privacyFoot">🔒 100% browser-local · Photos never leave your device</div>
   </div>
 
   <!-- Fullscreen Clean Screenshot Modal -->
@@ -836,16 +836,16 @@
     <div class="modal-controls">
       <div class="modal-theme-bar">
         <div class="seg-group" id="themeGroup">
-          <button class="seg-btn active" data-theme="receipt" data-i18n="tReceipt">热敏小票</button>
-          <button class="seg-btn" data-theme="cyber" data-i18n="tCyber">赛博暗黑</button>
+          <button class="seg-btn active" data-theme="receipt" data-i18n="tReceipt">Receipt</button>
+          <button class="seg-btn" data-theme="cyber" data-i18n="tCyber">Cyber Dark</button>
         </div>
       </div>
-      <div class="modal-hint" data-i18n="modalHint">长按图片保存，或隐藏按钮纯净截屏</div>
-      <button class="btn btn-primary btn-sm" id="btnDownload">⬇️ <span data-i18n="btnDownload">下载 PNG</span></button>
-      <button class="btn btn-sm" id="btnCopyImg">🖼️ <span data-i18n="btnCopyImg">复制图片</span></button>
-      <button class="btn btn-sm" id="btnNativeShare">📤 <span data-i18n="btnShareSys">系统分享</span></button>
-      <button class="btn btn-sm" id="btnToggleClean">🙈 <span data-i18n="btnClean">隐藏按钮</span></button>
-      <button class="btn btn-sm" id="btnCloseModal">✕ <span data-i18n="btnClose">关闭</span></button>
+      <div class="modal-hint" data-i18n="modalHint">Long-press image to save, or hide UI for a clean shot</div>
+      <button class="btn btn-primary btn-sm" id="btnDownload">⬇️ <span data-i18n="btnDownload">Download PNG</span></button>
+      <button class="btn btn-sm" id="btnCopyImg">🖼️ <span data-i18n="btnCopyImg">Copy Image</span></button>
+      <button class="btn btn-sm" id="btnNativeShare">📤 <span data-i18n="btnShareSys">Share</span></button>
+      <button class="btn btn-sm" id="btnToggleClean">🙈 <span data-i18n="btnClean">Clean Shot</span></button>
+      <button class="btn btn-sm" id="btnCloseModal">✕ <span data-i18n="btnClose">Close</span></button>
     </div>
   </div>
 
@@ -1380,7 +1380,7 @@
       };
 
       const state = {
-        lang: "zh",
+        lang: "en",
         mask: "skeleton",
         theme: "receipt",
         obliqueDeg: 44,
@@ -2445,6 +2445,7 @@
       const LANG_CODES = { zh: "中文", en: "EN", ja: "JA", ko: "KO", es: "ES" };
       function applyLanguage(lang) {
         state.lang = lang;
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
         const t = I18N[lang];
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
