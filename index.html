@@ -1379,8 +1379,24 @@
         hip: { x: 0.63, y: 0.78 }
       };
 
+      const LANG_KEY = "shrimpcheck.lang";
+      function detectBrowserLang() {
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved && I18N[saved]) return saved;
+        } catch (e) {}
+        const langs = Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || "en"];
+        for (const raw of langs) {
+          const code = String(raw || "").toLowerCase().split("-")[0];
+          if (I18N[code]) return code;
+        }
+        return "en";
+      }
+
       const state = {
-        lang: "en",
+        lang: detectBrowserLang(),
         mask: "skeleton",
         theme: "receipt",
         obliqueDeg: 44,
@@ -2653,6 +2669,7 @@
       });
       document.querySelectorAll("#langMenu .lang-opt").forEach((opt) => {
         opt.addEventListener("click", () => {
+          try { localStorage.setItem(LANG_KEY, opt.dataset.lang); } catch (e) {}
           applyLanguage(opt.dataset.lang);
           setLangMenu(false);
         });
