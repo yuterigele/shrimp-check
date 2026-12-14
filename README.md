@@ -11,20 +11,27 @@ Snap a coworker (or yourself), get a 0–100 **Shrimp Score**, and share a recei
 ![single file](https://img.shields.io/badge/files-1_HTML-blue)
 ![privacy](https://img.shields.io/badge/photo_uploads-0-success)
 ![languages](https://img.shields.io/badge/i18n-zh%20%7C%20en%20%7C%20ja%20%7C%20ko%20%7C%20es-orange)
+![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 </div>
+
+<br />
+
+| Interactive Posture Check | Exported Receipt Card |
+| :---: | :---: |
+| <img src="docs/preview.png" alt="ShrimpCheck UI" width="520" /> | <img src="docs/receipt-sample.jpg" alt="Exported ShrimpCheck Receipt" width="260" /> |
 
 ---
 
 ## ✨ Highlights
 
-- 🦐 **A shrimp that bends with you.** The mascot is drawn live with the Canvas API and its spine curl is tied to your score: upright at 0 %, a slight hunch around 50 %, and a sweating, question-marking deep-sea **C-shrimp** at 85 %+. It appears both in the app and on the exported card.
-- 🧾 **Shareable diagnosis cards.** Export a thermal-receipt or cyber-dark PNG card. It is rendered as a native `<img>`, so you can long-press to save on mobile or take a clean screenshot in the built-in modal.
-- 🎲 **Roasts that don't get old.** Five tiers × five hand-written office roasts, plus a **"Roast Me Again"** button that re-rolls the line and refreshes the card instantly.
-- 🪑 **Desk-proof "Upper-Body Mode".** When the desk hides the hips (`hip.visibility < 0.4`), the app automatically scores head tilt and neck load from **ear + shoulder only**, so a hidden torso can't fake a slouch.
-- 🖐️ **Draggable skeleton.** Every joint can be nudged. First-time users get a soft breathing halo on the handles, and phones get a tiny `navigator.vibrate(15)` tick when you snap into alignment or cross the 80 % "heavy shrimp" line.
-- 🌍 **5 languages:** 中文 · English · 日本語 · 한국어 · Español.
-- ⚔️ **Serverless coworker PK.** Challenge links carry the joint coordinates in the URL itself — no backend, no database.
+- 🦐 **A shrimp that bends with you.** The mascot is drawn live with the Canvas API and its spine curl is tied to your score: upright at 0%, a slight hunch around 50%, and a sweating, question-marking deep-sea **C-shrimp** at 85%+. It appears both in the app and on the exported card.
+- 🎲 **Dynamic `RoastEngine` (no repeats).** Each severity tier pulls from an independent shuffle-bag queue and injects live `{score}`, `{neck}`, `{load}` (localized `lbs` / `kg` / `斤`), and `{thing}` everyday weight comparisons (`a chubby cat`, `a Corgi`, `a kitchen microwave`, `a bag of wet cement`, etc.) across all 5 languages.
+- 🧾 **Shareable diagnosis cards.** Open the built-in modal to switch between **Thermal Receipt** and **Cyber Dark** themes. The card renders as a native `<img>` for one-tap PNG download, clipboard copy, mobile long-press save, or clean-UI screenshots.
+- 🪑 **Desk-proof "Upper-Body Mode".** When the desk hides the hips (`hip.visibility < 0.4`), the app automatically switches to **Upper-Body Mode** — scoring head tilt and neck load from **ear + shoulder only** — with a manual toggle when needed.
+- 🖐️ **Draggable skeleton & 2-tap fallback.** Fine-tune any joint directly (with breathing pulse halos on first visit and light `navigator.vibrate(15)` haptics on alignment or >80% alerts), or use **2-Tap Calibrate** (`Ear → Shoulder`) if a photo is tricky.
+- 🔒 **Privacy masks.** Switch between **Skeleton**, **Blur**, and **Original** before exporting so coworkers' faces and backgrounds stay hidden.
+- 🌍 **5 languages, single-screen UI.** Compact globe menu (`中文 / English / 日本語 / 한국어 / Español`) and a zero-scroll layout engineered to fit cleanly on both desktop (`1280×720`) and mobile (`375px`).
 - 📦 **Zero build.** One `index.html`. No `npm install`, no bundler, no framework.
 
 ---
@@ -124,8 +131,12 @@ python -m http.server 8080   # then open http://localhost:8080
 
 ```
 shrimp-check/
-├── index.html   # HTML + CSS + JS, all inline (the entire app)
-└── README.md
+├── index.html             # HTML + CSS + JS, all inline (the entire app)
+├── README.md
+├── LICENSE                # MIT License
+└── docs/
+    ├── preview.png        # App UI screenshot
+    └── receipt-sample.jpg # Exported thermal receipt sample
 ```
 
 Design constraints we keep on purpose:
@@ -143,4 +154,4 @@ Roast ideas, new languages and posture-math improvements are very welcome. Open 
 
 ## 📄 License
 
-Add a `LICENSE` file before publishing (MIT is a good default for a project like this).
+[MIT](LICENSE) — do whatever you like, just keep your spine straight.
