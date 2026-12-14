@@ -70,60 +70,21 @@ Most posture apps assume a perfect side photo. Real office snapshots are taken a
 
 ---
 
-## 🚀 One-Click Deploy to GitHub Pages
+## 🚀 Run Locally & Self-Host
 
-Because the whole app is a single static file, deployment takes about a minute.
+Zero build steps, zero dependencies.
 
-### Option A — GitHub web UI (no git needed)
-
-1. Create a new public repository named **`shrimp-check`**.
-2. Click **Add file → Upload files**, drop in `index.html` and `README.md`, then **Commit**.
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, set **Source = Deploy from a branch**, **Branch = `main`**, **Folder = `/ (root)`**, and click **Save**.
-5. After ~1 minute your site is live at `https://yuterigele.github.io/shrimp-check/`.
-
-### Option B — Command line
-
+### Run Locally
 ```bash
-git init
-git add index.html README.md
-git commit -m "feat: ShrimpCheck"
-git branch -M main
-git remote add origin https://github.com/yuterigele/shrimp-check.git
-git push -u origin main
-# then: Settings → Pages → Deploy from a branch → main / (root)
+git clone https://github.com/yuterigele/shrimp-check.git
+cd shrimp-check
+npx serve .   # or: python3 -m http.server 8000
 ```
+*(Serving via `localhost` is recommended so the browser allows camera access and MediaPipe WASM.)*
 
-### Option C — GitHub CLI
-
-```bash
-gh repo create shrimp-check --public --source=. --push
-gh api -X POST repos/:owner/shrimp-check/pages -f "source[branch]=main" -f "source[path]=/"
-```
-
-### If you fork this repo
-
-Replace `yuterigele` with your own GitHub username in:
-
-| File | What to change |
-| --- | --- |
-| `index.html` | the `⭐ Star on GitHub` button `href`, plus the `REPO_URL` / `REPO_SHORT` constants (shown in the card watermark and the copied report) |
-| `README.md` | the demo, issue, and clone links |
-
-```bash
-# macOS / Linux
-sed -i 's/yuterigele/octocat/g' index.html README.md
-# Windows PowerShell
-(Get-Content index.html) -replace 'yuterigele','octocat' | Set-Content index.html
-```
-
-### Run locally
-
-Camera capture and the file picker work over `file://`, but the MediaPipe WASM loader prefers HTTP:
-
-```bash
-python -m http.server 8080   # then open http://localhost:8080
-```
+### Deploy Your Own Copy (GitHub Pages)
+1. Click **Fork** at the top right of this repo.
+2. Go to **Settings → Pages**, set Branch to `main` (`/ (root)`), and click **Save**.
 
 ---
 
