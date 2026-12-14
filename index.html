@@ -79,16 +79,16 @@
       min-width: 0;
     }
     .logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #ff6b35, #f43f5e);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: radial-gradient(circle at 50% 70%, rgba(255, 107, 53, 0.28), #0d1424 74%);
+      border: 1px solid rgba(255, 107, 53, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.35);
+      box-shadow: 0 2px 10px rgba(255, 107, 53, 0.25);
     }
     .brand-title {
       font-size: 15px;
@@ -545,6 +545,13 @@
       pointer-events: none;
       z-index: 5;
     }
+    .privacy-foot {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.72);
+      margin-top: 8px;
+      letter-spacing: 0.01em;
+    }
     @media (max-width: 860px) {
       .main-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -571,6 +578,7 @@
       .roast-box { padding: 7px 10px; margin-bottom: 7px; border-radius: 10px; }
       .roast-quote { font-size: 12.5px; line-height: 1.35; }
       .roast-actions { margin-top: 5px; }
+      .privacy-foot { font-size: 10.5px; margin-top: 6px; }
     }
     @media (max-width: 520px) {
       .star-long { display: none; }
@@ -691,7 +699,19 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo">🦐</div>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22">
+            <path d="M13 6 C22 6, 26 12, 24 19 C22.5 23.5, 18 26, 13 25.5" fill="none" stroke="#7c1d09" stroke-width="7.4" stroke-linecap="round"/>
+            <path d="M13 6 C22 6, 26 12, 24 19 C22.5 23.5, 18 26, 13 25.5" fill="none" stroke="#ff5733" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M14 5 C21 5.5, 24.5 10.5, 23.2 16" fill="none" stroke="#ffd4b8" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+            <path d="M13 25.5 L7.5 23.5 L9.5 28.5 Z" fill="#e63e21" stroke="#7c1d09" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M9.5 6.8 L4.5 9.2 L9.8 9.6 Z" fill="#e63e21" stroke="#7c1d09" stroke-width="1" stroke-linejoin="round"/>
+            <path d="M11 4.5 Q7 2.5 5 5.5 M12.5 4.2 Q9.5 1.5 7 3.2" fill="none" stroke="#ffb899" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="12.5" cy="7.2" r="4.3" fill="#ff623d" stroke="#7c1d09" stroke-width="1.2"/>
+            <circle cx="11.2" cy="6.6" r="1.8" fill="#fff" stroke="#7c1d09" stroke-width="0.7"/>
+            <circle cx="10.8" cy="6.7" r="0.85" fill="#2a1410"/>
+          </svg>
+        </div>
         <div class="brand-title">ShrimpCheck</div>
         <div class="status-pill" id="engineStatus">
           <span class="status-dot"></span>
@@ -788,7 +808,7 @@
             <div class="metric-lbl" data-i18n="mCurve">C 型弯曲</div>
           </div>
           <div class="metric-box">
-            <div class="metric-val" id="loadVal">42 lbs</div>
+            <div class="metric-val" id="loadVal">38 斤</div>
             <div class="metric-lbl" data-i18n="mLoad">颈椎负重</div>
           </div>
         </div>
@@ -806,6 +826,8 @@
         </div>
       </div>
     </div>
+
+    <div class="privacy-foot" data-i18n="privacyFoot">🔒 100% 浏览器本地计算 · 照片绝不上传</div>
   </div>
 
   <!-- Fullscreen Clean Screenshot Modal -->
@@ -902,6 +924,7 @@
             ]
           ],
           starBtn: "Star on GitHub",
+          privacyFoot: "🔒 100% 浏览器本地计算 · 照片绝不上传",
           btnReroll: "换一句吐槽",
           btnUpper: "上半身",
           upperTip: "检测到髋部被办公桌遮挡，已自动切换「上半身模式」：仅用耳朵+肩膀计算头前引角与颈椎负重，不评估躯干弯曲。",
@@ -980,6 +1003,7 @@
             ]
           ],
           starBtn: "Star on GitHub",
+          privacyFoot: "🔒 100% browser-local · Photos never leave your device",
           btnReroll: "Roast Me Again",
           btnUpper: "Upper-Body",
           upperTip: "Hip hidden behind the desk — switched to Upper-Body Mode: head tilt & neck load now use ear + shoulder only, torso curve is skipped.",
@@ -1058,6 +1082,7 @@
             ]
           ],
           starBtn: "GitHubでStar",
+          privacyFoot: "🔒 100% ブラウザ完結 · 写真は外部送信されません",
           btnReroll: "別の毒舌に変更",
           btnUpper: "上半身",
           upperTip: "腰が机で隠れているため「上半身モード」に自動切替：耳と肩だけで頭部前傾角と首への負荷を計算し、体幹の湾曲は評価しません。",
@@ -1136,6 +1161,7 @@
             ]
           ],
           starBtn: "GitHub Star",
+          privacyFoot: "🔒 100% 브라우저 로컬 처리 · 사진 외부 전송 없음",
           btnReroll: "다른 독설로 바꾸기",
           btnUpper: "상체 모드",
           upperTip: "골반이 책상에 가려져 '상체 모드'로 자동 전환했어요. 귀와 어깨만으로 목 전방각과 경추 하중을 계산하며, 몸통 굽음은 평가하지 않습니다.",
@@ -1214,6 +1240,7 @@
             ]
           ],
           starBtn: "Star en GitHub",
+          privacyFoot: "🔒 100% local en tu navegador · Sin subir fotos",
           btnReroll: "Otra pulla",
           btnUpper: "Medio cuerpo",
           upperTip: "Cadera oculta tras el escritorio: se activó el Modo medio cuerpo. La inclinación y la carga cervical usan solo oreja y hombro; no se evalúa la curva del torso.",
@@ -1431,6 +1458,7 @@
 
         const effectiveHeadLbs = Math.round(estimateHeadLoadLbs(neckAngle));
         const effectiveHeadKg = (effectiveHeadLbs * 0.453592).toFixed(1);
+        const effectiveHeadJin = Math.round(effectiveHeadLbs * 0.453592 * 2);
 
         const tierIdx =
           shrimpScore < 20 ? 0 :
@@ -1451,6 +1479,7 @@
           cCurveAngle,
           effectiveHeadLbs,
           effectiveHeadKg,
+          effectiveHeadJin,
           shrimpScore,
           tierIdx,
           fixIdx,
@@ -2055,6 +2084,13 @@
         return list[state.roastIdx % list.length];
       }
 
+      function formatLoad(m, withKg) {
+        if (state.lang === "zh") {
+          return withKg ? `${m.effectiveHeadJin} 斤 (${m.effectiveHeadKg} kg)` : `${m.effectiveHeadJin} 斤`;
+        }
+        return withKg ? `${m.effectiveHeadLbs} lbs (${m.effectiveHeadKg} kg)` : `${m.effectiveHeadLbs} lbs`;
+      }
+
       function renderExportCard(metrics) {
         const t = I18N[state.lang];
         const W = exportCanvas.width;
@@ -2175,7 +2211,7 @@
         const rows = [
           [t.mNeck, `${metrics.neckAngle}°`],
           [t.mCurve, metrics.upperBody ? "—" : `${metrics.cCurveAngle}°`],
-          [t.mLoad, `${metrics.effectiveHeadLbs} lbs (${metrics.effectiveHeadKg} kg)`]
+          [t.mLoad, formatLoad(metrics, true)]
         ];
         let ry = 752;
         ectx.font = "700 21px monospace";
@@ -2247,7 +2283,7 @@
         document.getElementById("progressFill").style.width = `${m.shrimpScore}%`;
         document.getElementById("neckVal").textContent = `${m.neckAngle}°`;
         document.getElementById("curveVal").textContent = m.upperBody ? "—" : `${m.cCurveAngle}°`;
-        document.getElementById("loadVal").textContent = `${m.effectiveHeadLbs} lbs`;
+        document.getElementById("loadVal").textContent = formatLoad(m, false);
 
         document.getElementById("roastQuote").textContent = `“${getRoast(t, m)}”`;
 
@@ -2628,7 +2664,7 @@
         const text =
           `🦐 POSTURE CHECK: ${m.shrimpScore}% SHRIMP (${t.tiers[m.tierIdx]})\n` +
           `${barStr}\n` +
-          `📐 ${t.mNeck}: ${m.neckAngle}° | ${t.mLoad}: ${m.effectiveHeadLbs} lbs (${m.effectiveHeadKg} kg)\n` +
+          `📐 ${t.mNeck}: ${m.neckAngle}° | ${t.mLoad}: ${formatLoad(m, true)}\n` +
           `💬 "${getRoast(t, m)}"\n` +
           `🔒 100% Browser-Local · Zero Photo Uploads\n` +
           `⭐ ${REPO_URL}`;
