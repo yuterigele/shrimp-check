@@ -23,6 +23,12 @@ Snap a coworker (or yourself), get a 0–100 **Shrimp Score**, and share a recei
 
 ---
 
+<p align="center">
+  <a href="https://github.com/yuterigele/repo-tree">
+    <img src="./repo-tree.svg" alt="repo-tree" width="760" />
+  </a>
+</p>
+
 ## ✨ Highlights
 
 - 🦐 **A shrimp that bends with you.** The mascot is drawn live with the Canvas API and its spine curl is tied to your score: upright at 0%, a slight hunch around 50%, and a sweating, question-marking deep-sea **C-shrimp** at 85%+. It appears both in the app and on the exported card.
